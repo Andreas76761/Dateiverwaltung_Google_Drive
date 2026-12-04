@@ -575,12 +575,49 @@
   }
 
   body[data-view="explorer"] .rail,
-  body[data-view="explorer"] main { display: none; }
-  body[data-view="plan"] #explorer { display: none; }
+  body[data-view="explorer"] main,
+  body[data-view="todo"] .rail,
+  body[data-view="todo"] main { display: none; }
+  body[data-view="plan"] #explorer,
+  body[data-view="todo"] #explorer { display: none; }
+  body[data-view="plan"] #todo,
+  body[data-view="explorer"] #todo { display: none; }
 
   @media (min-width: 1060px) {
-    body[data-view="explorer"] .page { grid-template-columns: minmax(0, 1fr); }
+    body[data-view="explorer"] .page,
+    body[data-view="todo"] .page { grid-template-columns: minmax(0, 1fr); }
   }
+
+  /* ---------- To-do ---------- */
+
+  #todo {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding-bottom: var(--s7);
+  }
+  #todo .scroller { margin-bottom: var(--s6); }
+  #todo h3 {
+    font-size: 1rem;
+    margin: var(--s6) 0 var(--s3);
+  }
+  #todo .zaehler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+    margin: var(--s5) 0;
+    padding: 0;
+    list-style: none;
+  }
+  #todo .zaehler li {
+    font-family: var(--f-mono);
+    font-size: .8125rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: var(--s3) var(--s4);
+  }
+  #todo .zaehler b { font-size: 1.25rem; display: block; }
+  #todo td.wann { font-family: var(--f-mono); font-size: .75rem; white-space: nowrap; }
+  #todo tr.fertig td { color: var(--ink-3); }
 
   /* ---------- Explorer ---------- */
 
@@ -834,6 +871,7 @@
     <nav class="tabs" aria-label="Ansicht">
       <button type="button" class="tab" data-go="plan" aria-selected="true">Vorgehensplan</button>
       <button type="button" class="tab" data-go="explorer" aria-selected="false">File Explorer</button>
+      <button type="button" class="tab" data-go="todo" aria-selected="false">To-do</button>
     </nav>
   </header>
 
@@ -1887,6 +1925,264 @@
           gründlicher, weil es die Dateien auch liest.
         </p>
       </div>
+    </div>
+
+  </section>
+
+  <!-- ================= TO-DO ================= -->
+  <section id="todo" aria-label="To-do">
+
+    <div class="sec-head"><span class="sec-num">✓</span><h2>To-do</h2></div>
+
+    <p class="lede">
+      Was offen ist, wer dran ist, und seit wann. Die Reihenfolge ist keine Empfehlung,
+      sondern eine Abhängigkeit: die vier Festlegungen oben bestimmen alles, was danach kommt.
+      Stand 4. Dezember 2026.
+    </p>
+
+    <ul class="zaehler">
+      <li><b>8</b>offen · bei dir</li>
+      <li><b>2</b>offen · Repository</li>
+      <li><b>1</b>wartet auf mich</li>
+      <li><b>6</b>später, nach Phase 6</li>
+      <li><b>7</b>erledigt</li>
+    </ul>
+
+    <h3>Zuerst: die Festlegungen aus Phase 0</h3>
+    <div class="scroller">
+      <table>
+        <caption>Ohne diese vier Werte lässt sich Phase 1 rechnen, aber nicht entscheiden.</caption>
+        <thead>
+          <tr><th>Nr</th><th>Was</th><th>Wer</th><th>Phase</th><th>Status</th><th>Seit</th><th>Warum es hängt</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">1</td>
+            <td><b>Sammelplatte festlegen</b> — welche Platte, wie viel frei, schon NTFS?</td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>Nötig ist das Gesamtvolumen aus Phase 1 plus 20 Prozent für die Quarantäne. Ist sie heute exFAT, löscht das Umformatieren sie vollständig — das will vorher geklärt sein. Sie bleibt danach dauerhaft als Zweitkopie liegen.</td>
+          </tr>
+          <tr>
+            <td class="mono">2</td>
+            <td><b>Hauptbestand bestimmen</b> — welcher Rechner hat den gepflegtesten Bestand?</td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>Er geht als Erster auf die Platte und steht in der Vorrangfolge von Register 4 ganz oben: seine Ordnernamen prägen die Ablage, seine Dateien landen nie in der Quarantäne.</td>
+          </tr>
+          <tr>
+            <td class="mono">3</td>
+            <td><b>Freien Drive-Speicher ablesen</b> unter <code>one.google.com/storage</code></td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>Drive, Gmail und Fotos teilen sich die 5 TB. Die freie Menge ist die Obergrenze für Phase 6 — und Bilder brauchen darin Platz für anderthalb Kopien.</td>
+          </tr>
+          <tr>
+            <td class="mono">4</td>
+            <td><b>Quellenliste anlegen</b> — Kürzel und Gerätenamen für PC1–PC4, EXT1 ff., DBX, ODR, ICL, GD2</td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>Das Kürzel wird nie wieder geändert — es steht später in jeder Zeile des Index und in jedem Ordnernamen. <code>Quellen_2026</code> im Index-Ordner.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Dann: Vorarbeiten, bevor etwas kopiert wird</h3>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>Nr</th><th>Was</th><th>Wer</th><th>Phase</th><th>Status</th><th>Seit</th><th>Hinweis</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">5</td>
+            <td><b>Sammelrechner bestimmen, Kabel legen und Upload messen</b></td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>Erstes Kriterium ist das LAN-Kabel, zweites der freie Platz. Den Upload-Wert mit Kabel auf <code>speedtest.net</code> messen und notieren — daraus ergibt sich die Dauer von Phase 6.</td>
+          </tr>
+          <tr>
+            <td class="mono">6</td>
+            <td><b>Ordnergerüst in Drive anlegen</b> — <code>Andreas_2026_Dateiverwaltung</code> samt Unterordnern</td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>Die Zehnerschritte im Abschnitt <em>Zielstruktur</em> lassen Platz für Quellen, die später dazukommen.</td>
+          </tr>
+          <tr>
+            <td class="mono">7</td>
+            <td><b>Werkzeuge installieren</b></td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">0</td>
+            <td>offen</td>
+            <td class="wann">12.08.2026</td>
+            <td>WizTree und Everything auf allen vier Rechnern; Google Drive für Desktop nur auf dem Sammelrechner. AllDup, dupeGuru und FreeFileSync sind für diesen Ablauf nicht mehr nötig — das Werkzeug deckt sie ab.</td>
+          </tr>
+          <tr>
+            <td class="mono">8</td>
+            <td><b>Erster echter Lauf</b> — Register <em>1 · Inventur</em> an einer Quelle</td>
+            <td><span class="pill hand">du</span></td>
+            <td class="mono">1</td>
+            <td>offen</td>
+            <td class="wann">28.11.2026</td>
+            <td>Version 1.7 liegt unter dem festen Link bereit. Die Inventur schreibt nichts — sie liest, zählt und sichert zwei CSV-Listen. Der richtige Punkt, um dem Programm zum ersten Mal zuzusehen.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Werkzeug und Repository</h3>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th>Nr</th><th>Was</th><th>Wer</th><th>Status</th><th>Seit</th><th>Hinweis</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">9</td>
+            <td><b>Pull Request #2 zusammenführen</b></td>
+            <td><span class="pill hand">du</span></td>
+            <td>offen</td>
+            <td class="wann">26.10.2026</td>
+            <td>15 Commits, konfliktfrei, der Windows-Bau ist grün. Darin stecken Register 5b, HEIC, Register 9, die Prüfung und die fünf behobenen Funde.</td>
+          </tr>
+          <tr>
+            <td class="mono">10</td>
+            <td><b>Standard-Branch auf <code>main</code> umstellen</b></td>
+            <td><span class="pill hand">du</span></td>
+            <td>offen</td>
+            <td class="wann">26.10.2026</td>
+            <td>Derzeit ist der Entwicklungszweig der Standard. Nach dem Umstellen zeigt die Startseite des Repositories den zusammengeführten Stand.</td>
+          </tr>
+          <tr>
+            <td class="mono">11</td>
+            <td><b>Diese Seite veröffentlichen</b></td>
+            <td><span class="pill auto">ich</span></td>
+            <td>wartet auf den Link</td>
+            <td class="wann">28.11.2026</td>
+            <td>Die Änderungen liegen im Repository. Für die Veröffentlichung unter der bekannten Adresse brauche ich deren Link — sonst entstünde eine zweite Seite.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Kommt später — nach dem Upload</h3>
+    <div class="scroller">
+      <table>
+        <caption>Steht hier, damit es nicht vergessen wird. Nichts davon ist jetzt dran.</caption>
+        <thead>
+          <tr><th>Nr</th><th>Was</th><th>Phase</th><th>Status</th><th>Wann</th><th>Hinweis</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">12</td>
+            <td><b>Bilder ein zweites Mal nach Google Fotos</b></td>
+            <td class="mono">6</td>
+            <td>später</td>
+            <td class="wann">nach Drive</td>
+            <td>Erst wenn Drive vollständig durch ist. Uploadqualität <em>Speicherplatzsparend</em> — das ist der entscheidende Griff.</td>
+          </tr>
+          <tr>
+            <td class="mono">13</td>
+            <td><b>Abgleich und Stichprobe</b> — Register <em>9 · Abgleich</em></td>
+            <td class="mono">9</td>
+            <td>später</td>
+            <td class="wann">nach Phase 6</td>
+            <td>Der Bericht mit jeder Fundstelle ist das Dokument für „fertig“. Erst wenn darin keine unerklärte Zeile mehr steht, beginnt die Karenz.</td>
+          </tr>
+          <tr>
+            <td class="mono">14</td>
+            <td><b>90 Tage Karenz abwarten</b></td>
+            <td class="mono">9</td>
+            <td>später</td>
+            <td class="wann">90 Tage</td>
+            <td>Quellen bleiben unverändert liegen, Platten werden nicht formatiert. Erst danach wird über die Originale entschieden.</td>
+          </tr>
+          <tr>
+            <td class="mono">15</td>
+            <td><b>Quarantäne sichten</b> — quellenweise, nicht auf einmal</td>
+            <td class="mono">9</td>
+            <td>später</td>
+            <td class="wann">nach der Karenz</td>
+            <td>Nichts wurde gelöscht; die Entscheidung „wirklich weg“ liegt vollständig bei dir.</td>
+          </tr>
+          <tr>
+            <td class="mono">16</td>
+            <td><b>Register der Nichtübernommenen durchgehen</b> — Video und alles über 120 MB</td>
+            <td class="mono">9</td>
+            <td>später</td>
+            <td class="wann">nach der Karenz</td>
+            <td>Der einzige Bestand ohne Cloud-Sicherung, und bei dir vermutlich der grösste. Je Eintrag entscheiden: Zweitkopie auf der Sammelplatte oder mit dem Quellrechner verschwinden. Soll Video bleiben, ist das ein eigenes kleines Vorhaben.</td>
+          </tr>
+          <tr>
+            <td class="mono">17</td>
+            <td><b>Konto absichern und Dauerbetrieb einrichten</b></td>
+            <td class="mono">9</td>
+            <td>später</td>
+            <td class="wann">nach der Karenz</td>
+            <td>Zweistufige Bestätigung, Wiederherstellungsadresse, Backup-Codes zu den Papieren. Sammelplatte beschriften und weglegen. Halbjahrestermin in den Kalender — sonst passiert es nicht.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Erledigt</h3>
+    <div class="scroller">
+      <table>
+        <caption>Das Werkzeug ist damit über alle Phasen fertig, die ein Programm abdecken kann.</caption>
+        <thead>
+          <tr><th>Am</th><th>Was</th><th>Steckt wo</th></tr>
+        </thead>
+        <tbody>
+          <tr class="fertig">
+            <td class="wann">28.11.2026</td>
+            <td><b>Abdrücke auf mehreren Kernen</b> — 30 Zwölf-Megapixel-Fotos in 13,9 statt 42,4 Sekunden, bei bitgleichen Abdrücken</td>
+            <td class="mono">5b</td>
+          </tr>
+          <tr class="fertig">
+            <td class="wann">28.11.2026</td>
+            <td><b>Register 9 · Abgleich</b> — Zählung je Quelle, Ein-Prozent-Schwelle, nachgerechnete Stichprobe, Bericht als CSV</td>
+            <td class="mono">9</td>
+          </tr>
+          <tr class="fertig">
+            <td class="wann">25.11.2026</td>
+            <td><b>Fünf stille Fehler behoben</b> — übersprungene Eimer, unvollständige Schärfe <em>weit</em>, falsche PNG-Grösse, wirkungsloser Vorschau-Schalter, Abdruck-Speicher</td>
+            <td class="mono">5b</td>
+          </tr>
+          <tr class="fertig">
+            <td class="wann">25.10.2026</td>
+            <td><b>Prüfung ins Repository gelegt</b> — sie bedient die echte Oberfläche; heute 137 Prüfungen, alle grün</td>
+            <td class="mono">alle</td>
+          </tr>
+          <tr class="fertig">
+            <td class="wann">25.10.2026</td>
+            <td><b>HEIC lesen</b> — Aufnahmedatum und, wo möglich, Fingerabdruck; sechs Fehler aus der Oberflächenprüfung behoben</td>
+            <td class="mono">5, 5b</td>
+          </tr>
+          <tr class="fertig">
+            <td class="wann">24.10.2026</td>
+            <td><b>Register 5b · Ähnliche Bilder</b> — ohne fremde Pakete, Gruppen im Index; dupeGuru damit nicht mehr nötig</td>
+            <td class="mono">5b, 8</td>
+          </tr>
+          <tr class="fertig">
+            <td class="wann">12.08.2026</td>
+            <td><b>Vorgehensplan und Werkzeug</b> — Register 1 bis 8, eine Datei zum Doppelklicken, Browser-Explorer</td>
+            <td class="mono">1–8</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
   </section>
