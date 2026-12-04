@@ -2272,20 +2272,102 @@ def pick_folder(title, start=None):
     return p or None
 
 
-def make_tree(parent, columns, widths, height=14):
+def _sortierwert(wert):
+    """
+    Zahlen als Zahlen, alles andere als Text.
+
+    Die Tabellen zeigen Zahlen deutsch -- 1.234,56. Wer das als Text
+    sortiert, bekommt 1.000 vor 999. Darum erst der Versuch als Zahl,
+    und nur wenn der scheitert, der Text in Kleinschreibung.
+    """
+    roh = (wert or "").strip()
+    try:
+        return (0, float(roh.replace(".", "").replace(",", ".")), "")
+    except ValueError:
+        return (1, 0.0, roh.lower())
+
+
+def _sortieren(tree, columns, spalte, umgekehrt):
+    erste = columns[0]
+
+    def schluessel(kennung):
+        # Die Zeile "... weitere ausgeblendet" gehoert ans Ende, egal
+        # wonach sortiert wird -- sie ist keine Zeile mit Inhalt.
+        platzhalter = str(tree.set(kennung, erste)).startswith("…")
+        return (platzhalter, _sortierwert(tree.set(kennung, spalte)))
+
+    kinder = sorted(tree.get_children(""), key=schluessel, reverse=umgekehrt)
+    for stelle, kennung in enumerate(kinder):
+        tree.move(kennung, "", stelle)
+    pfeil = "  ▼" if umgekehrt else "  ▲"
+    for col in columns:
+        tree.heading(col, text=(col + pfeil) if col == spalte else col)
+    tree.heading(spalte, command=lambda: _sortieren(tree, columns, spalte, not umgekehrt))
+
+
+def _weitersuchen(tree, columns, var, melde):
+    begriff = var.get().strip().lower()
+    if not begriff:
+        melde("")
+        return
+    kinder = list(tree.get_children(""))
+    stelle = {k: i for i, k in enumerate(kinder)}
+    treffer = [k for k in kinder
+               if any(begriff in str(tree.set(k, c)).lower() for c in columns)]
+    if not treffer:
+        melde("nichts gefunden")
+        return
+    gewaehlt = tree.selection()
+    ab = stelle.get(gewaehlt[-1], -1) if gewaehlt else -1
+    weiter = [k for k in treffer if stelle[k] > ab]
+    ziel = weiter[0] if weiter else treffer[0]
+    tree.selection_set(ziel)
+    tree.focus(ziel)
+    tree.see(ziel)
+    melde("{} von {} Treffern".format(treffer.index(ziel) + 1, len(treffer)))
+
+
+def make_tree(parent, columns, widths, height=14, suchen=False):
     frame = ttk.Frame(parent)
     tree = ttk.Treeview(frame, columns=columns, show="headings", height=height,
                         selectmode="extended")
     for col, w in zip(columns, widths):
-        tree.heading(col, text=col)
+        # Klick auf die Spaltenueberschrift sortiert, noch ein Klick
+        # dreht um. Sortiert wird nur, was angezeigt wird.
+        tree.heading(col, text=col,
+                     command=lambda c=col: _sortieren(tree, columns, c, False))
         tree.column(col, width=w, anchor="e" if col in ("Grösse", "MB", "Anzahl") else "w")
     ysb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
     xsb = ttk.Scrollbar(frame, orient="horizontal", command=tree.xview)
     tree.configure(yscrollcommand=ysb.set, xscrollcommand=xsb.set)
-    tree.grid(row=0, column=0, sticky="nsew")
-    ysb.grid(row=0, column=1, sticky="ns")
-    xsb.grid(row=1, column=0, sticky="ew")
-    frame.rowconfigure(0, weight=1)
+
+    zeile = 0
+    if suchen:
+        leiste = ttk.Frame(frame)
+        leiste.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
+        ttk.Label(leiste, text="Suchen").pack(side="left")
+        var = tk.StringVar()
+        feld = ttk.Entry(leiste, textvariable=var, width=28)
+        feld.pack(side="left", padx=6)
+        anzeige = ttk.Label(leiste, text="", style="Hint.TLabel")
+        anzeige.pack(side="left", padx=8)
+
+        def melde(text):
+            anzeige.configure(text=text)
+
+        def los(_ereignis=None):
+            _weitersuchen(tree, columns, var, melde)
+
+        ttk.Button(leiste, text="Weiter", command=los).pack(side="left")
+        feld.bind("<Return>", los)
+        tree.suchfeld = var
+        tree.weitersuchen = los
+        zeile = 1
+
+    tree.grid(row=zeile, column=0, sticky="nsew")
+    ysb.grid(row=zeile, column=1, sticky="ns")
+    xsb.grid(row=zeile + 1, column=0, sticky="ew")
+    frame.rowconfigure(zeile, weight=1)
     frame.columnconfigure(0, weight=1)
     return frame, tree
 
@@ -2620,7 +2702,7 @@ class SammelnTab(Section):
         self.wire(go=(b_dry, b_go), stop=(b_stop,))
 
         frame, self.tree = make_tree(self.body, ("Datei", "Ordner", "MB", "Geändert"),
-                                     (260, 380, 90, 110), height=13)
+                                     (260, 380, 90, 110), height=13, suchen=True)
         frame.pack(fill="both", expand=True, pady=10)
         self.summary = ttk.Label(self.body, text="", style="Sum.TLabel")
         self.summary.pack(anchor="w")
@@ -2750,7 +2832,7 @@ class DublettenTab(Section):
         self.wire(go=(b_go, b_exp, b_quar), stop=(b_stop,))
 
         frame, self.tree = make_tree(self.body, ("Rolle", "Datei", "Ordner", "MB", "Gruppe"),
-                                     (90, 260, 360, 80, 90), height=13)
+                                     (90, 260, 360, 80, 90), height=13, suchen=True)
         frame.pack(fill="both", expand=True, pady=10)
         self.summary = ttk.Label(self.body, text="", style="Sum.TLabel")
         self.summary.pack(anchor="w")
@@ -2913,7 +2995,7 @@ class BilderTab(Section):
         self.wire(go=(b_dry, b_go, b_exp), stop=(b_stop,))
 
         frame, self.tree = make_tree(self.body, ("Jahr", "Quelle", "Datei", "Ordner", "MB"),
-                                     (80, 90, 260, 340, 80), height=12)
+                                     (80, 90, 260, 340, 80), height=12, suchen=True)
         frame.pack(fill="both", expand=True, pady=10)
         self.summary = ttk.Label(self.body, text="", style="Sum.TLabel")
         self.summary.pack(anchor="w")
@@ -3177,7 +3259,7 @@ class AehnlicheTab(Section):
         # Statuszeile unten ab.
         frame, self.tree = make_tree(
             self.body, ("Gruppe", "Rolle", "Datei", "Ordner", "Pixel", "MB", "Abstand", "gelesen"),
-            (80, 90, 230, 250, 110, 70, 70, 70), height=9)
+            (80, 90, 230, 250, 110, 70, 70, 70), height=9, suchen=True)
         frame.pack(fill="both", expand=True, pady=10)
         self.summary = ttk.Label(self.body, text="", style="Sum.TLabel")
         self.summary.pack(anchor="w")
@@ -3481,19 +3563,28 @@ class Pane(ttk.Frame):
         self.view = rows
         for r in self.tree.get_children():
             self.tree.delete(r)
-        for e in rows[:MAX_ROWS]:
-            self.tree.insert("", "end", values=(e.name, e.reldir,
-                                                "{:.2f}".format(e.size_mb).replace(".", ","), e.date))
+        # Jede Zeile bekommt ihre Nummer als Kennung. Ueber die Stelle in
+        # der Liste ginge es auch -- bis jemand eine Spalte sortiert oder
+        # die Platzhalterzeile anklickt. Die lag vorher an der Stelle der
+        # ersten nicht angezeigten Datei, und genau die waere dann
+        # kopiert worden: eine, die niemand gesehen und gewaehlt hat.
+        for i, e in enumerate(rows[:MAX_ROWS]):
+            self.tree.insert("", "end", iid=str(i),
+                             values=(e.name, e.reldir,
+                                     "{:.2f}".format(e.size_mb).replace(".", ","), e.date))
         if len(rows) > MAX_ROWS:
-            self.tree.insert("", "end", values=("… {} weitere".format(
+            self.tree.insert("", "end", iid="mehr", values=("… {} weitere".format(
                 fmt_count(len(rows) - MAX_ROWS)), "", "", ""))
         self.stats.configure(text="{} von {} Dateien · {}".format(
             fmt_count(len(rows)), fmt_count(len(self.entries)),
             fmt_size(sum(e.size for e in rows))))
 
     def selected(self):
-        idx = [self.tree.index(i) for i in self.tree.selection()]
-        return [self.view[i] for i in idx if i < len(self.view)]
+        gewaehlt = []
+        for kennung in self.tree.selection():
+            if kennung.isdigit() and int(kennung) < len(self.view):
+                gewaehlt.append(self.view[int(kennung)])
+        return gewaehlt
 
 
 class ExplorerTab(Section):
@@ -3797,7 +3888,7 @@ class KategorienTab(Section):
         self.wire(go=(b_go, b_exp, b_mv), stop=(b_stop,))
 
         frame, self.tree = make_tree(self.body, ("Ordner", "Dateien", "Grösse", "Art", "Ziel"),
-                                     (420, 90, 110, 110, 150), height=14)
+                                     (420, 90, 110, 110, 150), height=14, suchen=True)
         frame.pack(fill="both", expand=True, pady=10)
         self.tree.bind("<Double-1>", self.edit_row)
 
@@ -3984,7 +4075,7 @@ class IndexTab(Section):
 
         frame, self.tree = make_tree(
             self.body, ("datei_id", "quelle_id", "dateiname", "kategorie", "MB", "dup_rolle"),
-            (90, 90, 280, 130, 80, 100), height=13)
+            (90, 90, 280, 130, 80, 100), height=13, suchen=True)
         frame.pack(fill="both", expand=True, pady=10)
         self.summary = ttk.Label(self.body, text="", style="Sum.TLabel")
         self.summary.pack(anchor="w")

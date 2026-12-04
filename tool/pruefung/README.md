@@ -135,7 +135,14 @@ wäre der Lauf auf einem schnellen Rechner schon vorbei und die Prüfung
 prüfte nichts.
 
 **Explorer** — sieben Filter- und Vergleichsproben, jede gegen eine unabhängige
-Nachzählung; Markieren und Kopieren, Quelle unverändert.
+Nachzählung; Markieren und Kopieren, Quelle unverändert. Dazu die Zeile
+„… weitere“, die erscheint, wenn mehr Dateien da sind als angezeigt werden:
+sie darf keine Datei liefern, die danebenliegenden echten Zeilen schon.
+
+**Tabellen** — Klick auf die Überschrift sortiert, noch ein Klick dreht um, die
+Überschrift zeigt die Richtung; Zahlen im deutschen Format werden als Zahlen
+sortiert und nicht als Text. Das Suchfeld wählt die nächste passende Zeile aus
+und lässt die Auswahl stehen, wenn es nichts findet.
 
 **Abbrechen** — mitten im Lauf gestoppt: keine halbe Datei, Quelle unverändert.
 

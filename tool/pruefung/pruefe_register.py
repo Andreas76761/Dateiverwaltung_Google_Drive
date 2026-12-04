@@ -530,6 +530,64 @@ b.prueft("Explorer", "Grösse weicht ab",
 t.var_cmp.set("alle zeigen")
 t.refresh()
 
+# Die Zeile "... weitere" ist keine Datei. Sie lag an der Stelle der
+# ersten nicht angezeigten Datei, und genau die lieferte die Auswahl
+# zurueck -- eine, die niemand gesehen und gewaehlt hat.
+alte_grenze = d.MAX_ROWS
+d.MAX_ROWS = 5
+try:
+    t.a.show(a_alle)
+    app.update()
+    kinder = t.a.tree.get_children()
+    b.prueft("Explorer", "mehr Zeilen als angezeigt: Platzhalter steht da", True,
+             str(t.a.tree.set(kinder[-1], "Datei")).startswith("…"),
+             str(t.a.tree.set(kinder[-1], "Datei")))
+    t.a.tree.selection_set(kinder[-1])
+    app.update()
+    b.prueft("Explorer", "der Platzhalter liefert keine Datei", [],
+             [e.name for e in t.a.selected()])
+    t.a.tree.selection_set(kinder[0], kinder[1])
+    app.update()
+    b.prueft("Explorer", "echte Zeilen liefern ihre Dateien",
+             [t.a.tree.set(k, "Datei") for k in (kinder[0], kinder[1])],
+             [e.name for e in t.a.selected()])
+finally:
+    d.MAX_ROWS = alte_grenze
+    t.a.show(a_alle)
+    app.update()
+
+# ================================================================
+print("Tabellen sortieren und durchsuchen")
+spalten = ("Rolle", "Datei", "Ordner", "MB", "Gruppe")
+tt = app.tab_dup.tree
+namen = [tt.set(k, "Datei") for k in tt.get_children("")]
+d._sortieren(tt, spalten, "Datei", False)
+auf = [tt.set(k, "Datei") for k in tt.get_children("")]
+d._sortieren(tt, spalten, "Datei", True)
+ab = [tt.set(k, "Datei") for k in tt.get_children("")]
+b.prueft("Tabellen", "Klick auf die Überschrift sortiert",
+         sorted(namen, key=lambda x: x.lower()), auf)
+b.prueft("Tabellen", "noch ein Klick dreht um", list(reversed(auf)), ab)
+b.prueft("Tabellen", "und die Überschrift zeigt die Richtung", "Datei  ▼",
+         tt.heading("Datei")["text"])
+b.prueft("Tabellen", "Zahlen werden als Zahlen sortiert, nicht als Text",
+         ["2,50", "999,99", "1.000,00", "1.200,00"],
+         sorted(["1.000,00", "999,99", "2,50", "1.200,00"], key=d._sortierwert))
+
+# Suchen springt zum nächsten Treffer und zählt sie
+gesucht = namen[len(namen) // 2]
+tt.suchfeld.set(gesucht)
+tt.weitersuchen()
+app.update()
+b.prueft("Tabellen", "Suchen wählt die Zeile aus", [gesucht],
+         [tt.set(k, "Datei") for k in tt.selection()])
+vorher_auswahl = tt.selection()
+tt.suchfeld.set("diesen-namen-gibt-es-nicht")
+tt.weitersuchen()
+app.update()
+b.prueft("Tabellen", "ohne Treffer bleibt die Auswahl stehen", vorher_auswahl,
+         tt.selection())
+
 # ================================================================
 print("Abbrechen mitten im Lauf")
 t = app.tab_sam

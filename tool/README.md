@@ -45,6 +45,14 @@ grossen Vorgänge gibt es einen Probelauf, der nur zählt und rechnet.
 | **Abgleich** | 9 | Sammelplatte gegen den Drive-Ordner halten — je Quelle zählen, Abweichung über ein Prozent anzeigen, Stichprobe nachrechnen |
 | **Explorer** | — | Zwei Ordner nebeneinander, filtern, vergleichen, Auswahl kopieren |
 
+**In jeder Tabelle** lässt sich die Spaltenüberschrift anklicken: das sortiert danach, ein
+zweiter Klick dreht um, und ein Pfeil in der Überschrift zeigt die Richtung. Zahlen werden
+dabei als Zahlen sortiert, nicht als Text — sonst stünde 1.000 vor 999. Die sechs grossen
+Tabellen haben darüber ein **Suchfeld**: Eingabe, Enter, und die nächste Zeile, in der der
+Text irgendwo vorkommt, wird ausgewählt und ins Bild geholt; daneben steht, die wievielte
+von wie vielen es ist. Gefiltert wird nicht — die Zeile bleibt an ihrem Platz, damit man
+sieht, wo sie steht.
+
 Oben im Fenster stehen drei Einstellungen, die für alle Register gelten: die
 **Grössengrenze in MB** (voreingestellt 120), ob **Video übernommen** wird
 (voreingestellt: nein), und die Zahl der **Fäden** — gleichzeitige Kopiervorgänge.
@@ -237,8 +245,16 @@ Sechs Fehler, alle behoben. Zwei davon hätten beim ersten echten Lauf zugeschla
 
 ### Was das Durchsehen des Codes gefunden hat
 
-Sechs weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
+Sieben weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
 eines gemeinsam: keiner meldete sich.
+
+- **Die Zeile „… weitere" im Explorer war anklickbar und meinte eine fremde Datei.** Zeigt
+  eine Seite mehr Dateien als die Tabelle darstellt, steht unten eine Platzhalterzeile. Die
+  Auswahl wurde über die *Position* der Zeile zugeordnet — und an der Position des
+  Platzhalters stand die erste nicht angezeigte Datei. Wer ihn anklickte und kopierte,
+  kopierte eine Datei, die er nie gesehen hatte. Nachgestellt: markiert war „… 7 weitere",
+  zurück kam `datei_11.txt`. Jede Zeile trägt jetzt ihre eigene Kennung; der Platzhalter
+  liefert nichts.
 
 - **Ein abgebrochener Abgleich sah aus wie ein fertiger.** Wer Register 9 während der
   Stichprobe abbrach, bekam kein „Abgebrochen", sondern ein vollständig aussehendes Ergebnis
