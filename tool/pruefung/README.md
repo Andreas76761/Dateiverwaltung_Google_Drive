@@ -116,15 +116,23 @@ es schiefgehen kann — es lohnt sich nicht (dann darf kein Helfer starten), es
 lässt sich kein Helfer starten (dann muss das Programm allein weiterrechnen),
 und ein Helfer antwortet nicht (dann muss es nach der Probezeit aufgeben, ohne
 einen Prozess zurückzulassen). Der Hilfsprozess wird ausserdem von Hand
-befragt: eine lesbare Datei, eine verschlossene, eine nicht vorhandene.
+befragt: eine lesbare Datei, eine verschlossene, eine nicht vorhandene. Und
+mit Dateinamen, die wehtun — Umlaute, ein Tabulator, ein Emoji, ein kaputtes
+Byte, ein Zeilenumbruch: nichts davon darf ein falsches Ergebnis oder einen
+erfundenen Pfad zurückliefern.
 
 **Register 9 · Abgleich** — der Drive-Ordner ist hier eine Kopie des Archivs.
 Erst unversehrt: keine Quelle weicht ab, nichts fehlt, jede Probe wird
 nachgerechnet und ist gleich. Dann mit bekannten Schäden — zwei Dateien
 entfernt, eine auf sieben Byte beschnitten, eine fremde dazugelegt —, und
-jede davon muss namentlich im Bericht stehen. Zum Schluss der Fall, den
-reines Zählen nicht findet: eine Datei mit richtiger Grösse und anderem
-Inhalt. Die muss die Stichprobe fangen, und nichts sonst.
+jede davon muss namentlich im Bericht stehen. Zum Schluss zwei Fälle: eine Datei mit
+richtiger Grösse und anderem Inhalt — die muss die Stichprobe fangen, und
+nichts sonst —, und ein **Abbruch mitten im Nachrechnen**. Der muss als
+Abbruch gemeldet werden, darf keinen halben Bericht hinterlassen und keine
+Datei zu Unrecht als unlesbar nennen. Abgebrochen wird dabei nicht nach
+einer festen Zeit, sondern sobald der Fortschrittsbalken sich bewegt: sonst
+wäre der Lauf auf einem schnellen Rechner schon vorbei und die Prüfung
+prüfte nichts.
 
 **Explorer** — sieben Filter- und Vergleichsproben, jede gegen eine unabhängige
 Nachzählung; Markieren und Kopieren, Quelle unverändert.

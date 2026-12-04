@@ -424,6 +424,49 @@ b.prueft("9 Abgleich", "eine unlesbare Datei gibt keine Prüfsumme", None,
          d.sha256_of(os.path.join(klein_b, "gibt_es_nicht.txt"),
                      d.Job(d.queue.Queue())))
 
+# -- Abbruch mitten im Nachrechnen: ein halber Abgleich darf nicht
+#    aussehen wie ein ganzer, und die gerade laufende Probe darf nicht
+#    als "nicht lesbar" im Bericht landen. Genau das tat sie einmal --
+#    eine Falschaussage ueber eine einwandfreie Datei, ausgerechnet in
+#    dem Bericht, der die Vollstaendigkeit beweisen soll.
+gross_a = os.path.join(ARBEIT, "abbruch_platte")
+gross_b = os.path.join(ARBEIT, "abbruch_drive")
+shutil.rmtree(gross_a, ignore_errors=True)
+shutil.rmtree(gross_b, ignore_errors=True)
+os.makedirs(os.path.join(gross_a, "10_PC1"))
+brocken = os.urandom(1 << 20) * 8
+for i in range(40):
+    with open(os.path.join(gross_a, "10_PC1", "gross_%02d.bin" % i), "wb") as f:
+        f.write(brocken)
+shutil.copytree(gross_a, gross_b)
+t.var_a.set(gross_a)
+t.var_b.set(gross_b)
+t.var_proben.set("40")
+t.var_lesen.set(True)
+t.bericht = []          # damit auffaellt, wenn ein Abbruch doch einen hinterlaesst
+app.update()
+t.start()
+# Nicht nach einer festen Zeit abbrechen -- auf einem schnellen Rechner
+# waere der Lauf dann schon vorbei und die Pruefung pruefte nichts.
+# Der Fortschrittsbalken zaehlt nur im Nachrechnen hoch: sobald er sich
+# bewegt, steht der Abbruch mitten darin.
+for _ in range(3000):
+    app.update()
+    if t.bar["value"] >= 1:
+        break
+    time.sleep(0.02)
+t.stop()
+warte(t, app)
+b.prueft("9 Abgleich", "Abbruch wird als Abbruch gemeldet", True,
+         "Abgebrochen" in t.status.cget("text"), t.status.cget("text"))
+b.prueft("9 Abgleich", "und hinterlässt keinen halben Bericht", [], t.bericht)
+b.prueft("9 Abgleich", "und keine Datei zu Unrecht als unlesbar", [],
+         [e.name for q in (t.bericht[0] if t.bericht else [])
+          for e, _bb, u in q["proben"] if u == "nicht lesbar"])
+shutil.rmtree(gross_a, ignore_errors=True)
+shutil.rmtree(gross_b, ignore_errors=True)
+t.var_proben.set("5")
+
 # -- und der Vergleich mit sich selbst wird abgewiesen
 t.var_b.set(klein_a)
 vorher_warnungen = len(bedienung.warnungen)

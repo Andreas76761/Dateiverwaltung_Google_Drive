@@ -1591,7 +1591,10 @@ def abdruck_worker():
     "nicht<TAB>grund<TAB>pfad" oder "fehler<TAB>art<TAB>pfad".
 
     Der Pfad steht hinten, weil in Dateinamen ein Tabulator vorkommen
-    darf -- vorn wuerde er die Felder verschieben.
+    darf -- vorn wuerde er die Felder verschieben. Ein Zeilenumbruch im
+    Namen passt in dieses Protokoll nicht; unter Windows gibt es ihn
+    nicht, und wo doch, kommt die Datei hier gar nicht erst zurueck und
+    wird vom Aufrufer selbst gerechnet. Falsch wird nichts.
 
     Gelesen und geschrieben wird auf den Dateinummern 0 und 1, nicht
     ueber sys.stdin/stdout: im fensterlosen Programm sind die beiden
@@ -1704,16 +1707,24 @@ def abdruecke_parallel(pfade, miniatur, kerne, job, fortschritt=None):
     nachgestartet = False
     zeitgrenze = PROBE_SEKUNDEN
 
+    # Zurueck kommt nur, wonach gefragt wurde. Ein Dateiname mit einem
+    # Zeilenumbruch darin zerfaellt unterwegs in zwei Zeilen; der Rest
+    # davon kaeme sonst als eigener, erfundener Pfad im Ergebnis an.
+    gesucht = set(pfade)
+
     def eintragen(zeile):
         teile = zeile.rstrip(b"\r\n").split(b"\t", 5)
         art = teile[0].decode("ascii", "replace")
         if art == "ok" and len(teile) == 6:
             pfad = teile[5].decode("utf-8", "surrogateescape")
-            fertig[pfad] = ("ok", (int(teile[1], 16), int(teile[2]),
-                                   int(teile[3]), teile[4].decode("utf-8", "replace")))
+            if pfad in gesucht:
+                fertig[pfad] = ("ok", (int(teile[1], 16), int(teile[2]),
+                                       int(teile[3]),
+                                       teile[4].decode("utf-8", "replace")))
         elif art in ("nicht", "fehler") and len(teile) >= 3:
             pfad = teile[2].decode("utf-8", "surrogateescape")
-            fertig[pfad] = (art, teile[1].decode("utf-8", "replace"))
+            if pfad in gesucht:
+                fertig[pfad] = (art, teile[1].decode("utf-8", "replace"))
 
     while beendet < len(helfer) and len(fertig) < offen:
         if job.stopped:
@@ -1748,7 +1759,8 @@ def abdruecke_parallel(pfade, miniatur, kerne, job, fortschritt=None):
         try:
             if p.poll() is None:
                 p.kill()
-        except OSError:
+            p.wait(timeout=5)       # abholen, sonst bleibt ein Eintrag stehen
+        except (OSError, subprocess.SubprocessError):
             pass
     return fertig
 
@@ -4298,12 +4310,20 @@ class AbgleichTab(Section):
             # Stichprobe: nur Dateien, die auf beiden Seiten gleich gross
             # daliegen. Alles andere ist oben schon als Abweichung
             # vermerkt und braucht keine Pruefsumme mehr.
+            # Einmal nach Quelle sortieren statt je Quelle durch alle
+            # Dateien zu gehen: bei neun Quellen und dreihunderttausend
+            # Dateien ist das der Unterschied zwischen einmal und
+            # neunmal durchlaufen.
+            nach_quelle = {}
+            for s, e in karte_a.items():
+                nach_quelle.setdefault(quelle_von(e.rel), []).append((s, e))
+
             aufgaben = []
             for q in quellen.values():
                 heikel = {vergleichsschluessel(e.rel) for e in q["fehlt"]}
                 heikel.update(vergleichsschluessel(a.rel) for a, _b in q["anders"])
-                kandidaten = [e for s, e in karte_a.items()
-                              if s not in heikel and quelle_von(e.rel) == q["name"]]
+                kandidaten = [e for s, e in nach_quelle.get(q["name"], ())
+                              if s not in heikel]
                 for e in stichprobe_waehlen(kandidaten, proben):
                     aufgaben.append((q, e, karte_b[vergleichsschluessel(e.rel)]))
 
@@ -4316,12 +4336,25 @@ class AbgleichTab(Section):
                     da = sha256_of(e.abspath, job)
                     db = sha256_of(b.abspath, job)
                     if da is None or db is None:
+                        # Auch ein Abbruch laesst sha256_of mit leeren
+                        # Haenden zurueckkommen. Das ist kein Urteil ueber
+                        # die Datei, und es darf keines werden -- sonst
+                        # stuende in dem Bericht, der die Vollstaendigkeit
+                        # beweisen soll, eine Falschaussage ueber eine
+                        # einwandfreie Datei.
+                        if job.stopped:
+                            break
                         urteil = "nicht lesbar"
                     elif da == db:
                         urteil = "gleich"
                     else:
                         urteil = "Prüfsumme weicht ab"
                     q["proben"].append((e, b, urteil))
+                if job.stopped:
+                    # Ein halber Abgleich darf nicht aussehen wie ein
+                    # ganzer: die uebrigen Proben fehlen einfach.
+                    job.done("abgleich", (None, a_root, b_root))
+                    return
             elif aufgaben:
                 for q, e, b in aufgaben:
                     q["proben"].append((e, b, "nur gezählt"))

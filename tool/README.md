@@ -237,8 +237,17 @@ Sechs Fehler, alle behoben. Zwei davon hätten beim ersten echten Lauf zugeschla
 
 ### Was das Durchsehen des Codes gefunden hat
 
-Fünf weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
+Sechs weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
 eines gemeinsam: keiner meldete sich.
+
+- **Ein abgebrochener Abgleich sah aus wie ein fertiger.** Wer Register 9 während der
+  Stichprobe abbrach, bekam kein „Abgebrochen", sondern ein vollständig aussehendes Ergebnis
+  — mit den übrigen Proben einfach fehlend. Schlimmer: die gerade laufende Probe wurde als
+  *nicht lesbar* eingetragen, weil das Abbrechen die Prüfsummenberechnung mit leeren Händen
+  zurückkommen lässt. Damit stand eine **Falschaussage über eine einwandfreie Datei** in
+  genau dem Bericht, der die Vollständigkeit beweisen soll. Der Abbruch wird jetzt als
+  solcher gemeldet; die Prüfung dazu stellt den alten Zustand nach und fängt alle drei
+  Punkte, die Falschaussage eingeschlossen.
 
 - **Viele gleiche Bilder fielen still durch.** Die Suche nach Ähnlichen zerlegt die
   Fingerabdrücke in Streifen und vergleicht nur, wer sich einen Streifen teilt. Enthielt

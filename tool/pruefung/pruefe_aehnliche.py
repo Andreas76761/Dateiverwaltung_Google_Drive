@@ -10,6 +10,7 @@ Vorher:  mach_bilder.py
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -249,6 +250,36 @@ fertig = subprocess.run(d.worker_befehl(), input="\n".join(p for p, _a in proben
 antworten = [z.split("\t")[0] for z in fertig.stdout.splitlines()]
 b.prueft("Hilfsprozess", "antwortet je Zeile mit dem richtigen Urteil",
          [a for _p, a in proben], antworten, fertig.stdout[:120])
+
+# Dateinamen, die wehtun. Der Pfad geht durch eine Leitung zwischen zwei
+# Prozessen -- was dabei verlorengeht, darf nicht falsch zurueckkommen.
+print("Hilfsprozess · schwierige Dateinamen")
+namen_ordner = gemeinsam.arbeitsordner("namen")
+shutil.rmtree(namen_ordner, ignore_errors=True)
+os.makedirs(namen_ordner)
+vorlage = os.path.join(heic, "dasselbe_voll.jpg")
+schwierig = ["foto.jpg", "Grüße aus München.jpg", "mit\tTabulator.jpg",
+             "foto \U0001F4F7.jpg", b"kaputt_\xff.jpg".decode("utf-8", "surrogateescape"),
+             "mit\nUmbruch.jpg"]
+pfade = []
+for n in schwierig:
+    p = os.path.join(namen_ordner, n)
+    try:
+        shutil.copy2(vorlage, p)
+        pfade.append(p)
+    except OSError:
+        pass            # unter Windows gibt es manche davon gar nicht
+selbst = {p: d.abdruck_sicher(p, True) for p in pfade}
+ueber_helfer = d.abdruecke_parallel(pfade, True, 2, d.Job(d.queue.Queue()))
+b.prueft("Hilfsprozess", "kein falsches Ergebnis untergeschoben", [],
+         [os.path.basename(p) for p in pfade
+          if p in ueber_helfer and ueber_helfer[p] != selbst[p]])
+b.prueft("Hilfsprozess", "und kein erfundener Pfad im Ergebnis", [],
+         sorted(set(ueber_helfer) - set(pfade)))
+b.notiz("Hilfsprozess", "{} schwierige Namen".format(len(pfade)),
+        "{} über den Helfer, der Rest selbst gerechnet".format(
+            sum(1 for p in pfade if p in ueber_helfer)))
+shutil.rmtree(namen_ordner, ignore_errors=True)
 
 d.save_fingerprints(eigener, set(eigener))
 b.prueft("Kerne", "der eigene Abdruck-Speicher ist wieder da",
