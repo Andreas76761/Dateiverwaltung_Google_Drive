@@ -21,6 +21,7 @@ import os
 import queue
 import re
 import shutil
+import stat as statmodul
 import struct
 import subprocess
 import sys
@@ -35,7 +36,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 APP_NAME = "Dateiumzug 2026"
-APP_VERSION = "1.8"
+APP_VERSION = "1.9"
 
 COPY_BUFFER = 1024 * 1024        # 1 MB je Leseschritt
 DEFAULT_WORKERS = 4              # gleichzeitige Kopiervorgaenge
@@ -161,15 +162,32 @@ def short_path(path):
 #  Dateieintrag
 # ============================================================
 
-class Entry:
-    __slots__ = ("name", "rel", "abspath", "size", "mtime", "ext", "cat", "digest")
+# Wolkenspeicher legen Dateien gern als Huelle ab: der Name steht im
+# Ordner, der Inhalt liegt nur online. Windows vermerkt das in den
+# Dateimerkmalen -- OneDrive, Dropbox und iCloud setzen dieselben Bits.
+# Andere Systeme kennen diese Merkmale nicht; dort ist die Antwort immer
+# nein, und das stimmt auch.
+ONLINE_MERKMALE = (getattr(statmodul, "FILE_ATTRIBUTE_OFFLINE", 0x1000)
+                   | getattr(statmodul, "FILE_ATTRIBUTE_RECALL_ON_OPEN", 0x40000)
+                   | getattr(statmodul, "FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS", 0x400000))
 
-    def __init__(self, name, rel, abspath, size, mtime):
+
+def nur_online(st):
+    """Liegt der Inhalt dieser Datei nur in der Wolke?"""
+    return bool(getattr(st, "st_file_attributes", 0) & ONLINE_MERKMALE)
+
+
+class Entry:
+    __slots__ = ("name", "rel", "abspath", "size", "mtime", "ext", "cat",
+                 "digest", "online")
+
+    def __init__(self, name, rel, abspath, size, mtime, online=False):
         self.name = name
         self.rel = rel
         self.abspath = abspath
         self.size = size
         self.mtime = mtime
+        self.online = online
         dot = name.rfind(".")
         self.ext = name[dot + 1:].lower() if dot > 0 else ""
         self.cat = EXT2CAT.get(self.ext, "sonstiges")
@@ -272,7 +290,7 @@ def scan_folder(root, job, note_every=5000):
                 except OSError:
                     continue
                 entries.append(Entry(e.name, e.path[prefix:], e.path,
-                                     st.st_size, st.st_mtime))
+                                     st.st_size, st.st_mtime, nur_online(st)))
                 if len(entries) % note_every == 0:
                     job.say("Gelesen: {} Dateien".format(fmt_count(len(entries))))
     return entries
@@ -2467,7 +2485,23 @@ class InventurTab(Section):
             text="{} Dateien gelesen · {} · davon fahren {} mit ({})".format(
                 fmt_count(len(entries)), fmt_size(sum(e.size for e in entries)),
                 fmt_count(len(keep)), fmt_size(kb)))
-        self.say("Fertig. Die Zahlen stehen oben, die Auswahl ist für die nächsten Register gemerkt.")
+
+        # Dateien aus OneDrive, Dropbox oder iCloud, die nur online
+        # liegen, sehen im Ordner vollstaendig aus. Beim Kopieren holt
+        # Windows sie aus der Wolke -- das dauert, braucht Platz und
+        # schlaegt fehl, wenn die Verbindung steht, der Dienst aber
+        # nicht. Wer das vorher weiss, stellt sie auf "Immer auf diesem
+        # Geraet behalten" und laesst den Abgleich durchlaufen. Wer es
+        # nicht weiss, merkt es mitten in Phase 3.
+        wolke = [e for e in keep if e.online]
+        if wolke:
+            self.say("Fertig — aber {} Dateien ({}) liegen nur online. Vor dem "
+                     "Sammeln „Immer auf diesem Gerät behalten“ setzen und den "
+                     "Abgleich abwarten.".format(
+                         fmt_count(len(wolke)), fmt_size(sum(e.size for e in wolke))))
+        else:
+            self.say("Fertig. Die Zahlen stehen oben, die Auswahl ist für die "
+                     "nächsten Register gemerkt.")
 
     def export(self):
         entries = self.app.current_entries()
@@ -2779,10 +2813,26 @@ class SammelnTab(Section):
             return
         total = sum(e.size for e in chosen)
         self.summary.configure(text="{} Dateien · {}".format(fmt_count(len(chosen)), fmt_size(total)))
+        wolke = [e for e in chosen if e.online]
         wort = "Probelauf" if dry else "Kopiert"
         self.say("{}: {} bereit, {} übersprungen (schon vorhanden), {} fehlgeschlagen. "
-                 "Nichts gelöscht.".format(wort, fmt_count(rep["ok"]), fmt_count(rep["skip"]),
-                                           fmt_count(rep["fail"])))
+                 "Nichts gelöscht.{}".format(
+                     wort, fmt_count(rep["ok"]), fmt_count(rep["skip"]),
+                     fmt_count(rep["fail"]),
+                     " · {} liegen nur online".format(fmt_count(len(wolke))) if wolke else ""))
+        # Beim Probelauf ist noch Zeit, etwas daran zu aendern -- danach
+        # laedt Windows die Dateien mitten im Kopieren aus der Wolke.
+        if wolke and dry:
+            messagebox.showwarning(
+                APP_NAME,
+                "{} der vorgemerkten Dateien ({}) liegen nur online — OneDrive, "
+                "Dropbox oder iCloud halten hier nur eine Hülle vor.\n\n"
+                "Beim Kopieren holt Windows sie einzeln aus der Wolke. Das "
+                "dauert, braucht denselben Platz noch einmal, und es schlägt "
+                "fehl, wenn der Dienst gerade nicht erreichbar ist.\n\n"
+                "Besser vorher: im Explorer den Ordner mit der rechten Maustaste, "
+                "„Immer auf diesem Gerät behalten“, und den Abgleich abwarten.".format(
+                    fmt_count(len(wolke)), fmt_size(sum(e.size for e in wolke))))
         if rep["errors"]:
             messagebox.showwarning(APP_NAME, "Einige Dateien gingen nicht:\n\n"
                                    + "\n".join(rep["errors"][:12]))

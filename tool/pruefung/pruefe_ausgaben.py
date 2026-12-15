@@ -181,6 +181,72 @@ b.prueft("Abdrücke", "der eigene Speicher ist wieder da",
          len(eigener), len(d.load_fingerprints()))
 
 # ================================================================
+#  Dateien, die nur in der Wolke liegen. Unter Windows vermerkt das
+#  Dateisystem das in den Merkmalen; hier gibt es die nicht, also wird
+#  die Auskunft des Dateisystems nachgestellt. Geprueft wird damit das,
+#  was das Programm daraus macht -- nicht Windows.
+# ================================================================
+print("Dateien, die nur online liegen")
+
+
+class Merkmale:
+    def __init__(self, bits):
+        self.st_file_attributes = bits
+
+
+b.prueft("Nur online", "Datei liegt ganz hier", False,
+         d.nur_online(Merkmale(0x20)))                       # ARCHIVE
+b.prueft("Nur online", "als ausgelagert vermerkt", True,
+         d.nur_online(Merkmale(0x1000)))                     # OFFLINE
+b.prueft("Nur online", "wird beim Öffnen geholt", True,
+         d.nur_online(Merkmale(0x40000)))                    # RECALL_ON_OPEN
+b.prueft("Nur online", "wird beim Lesen geholt", True,
+         d.nur_online(Merkmale(0x400000)))                   # RECALL_ON_DATA_ACCESS
+b.prueft("Nur online", "ohne diese Merkmale — etwa hier", False,
+         d.nur_online(os.stat(__file__)))
+
+# Und was das Programm damit macht: eine echte Datei, der die Merkmale
+# untergeschoben werden, muss in Register 1 und 3 genannt werden.
+echte_entries = d.scan_folder(os.path.join(QUELLE, "PC1", "Dokumente"),
+                              d.Job(d.queue.Queue()))
+b.prueft("Nur online", "im Prüfbestand liegt nichts in der Wolke", 0,
+         sum(1 for e in echte_entries if e.online))
+gefaelscht = d.Entry("x.pdf", "x.pdf", "/x.pdf", 1024, 0, True)
+b.prueft("Nur online", "das Merkmal hängt an der Datei", True, gefaelscht.online)
+
+# Jetzt mit untergeschobener Auskunft: liegt alles in der Wolke, müssen
+# Register 1 und der Probelauf von Register 3 es sagen -- rechtzeitig,
+# also bevor kopiert wird.
+klein = os.path.join(QUELLE, "PC1", "Dokumente")
+echt_nur_online = d.nur_online
+d.nur_online = lambda st: True
+try:
+    t = app.tab_inv
+    t.var_path.set(klein)
+    t.start()
+    warte(t, app)
+    b.prueft("Nur online", "Register 1 nennt sie in der Statuszeile", True,
+             "nur online" in t.status.cget("text"), t.status.cget("text"))
+
+    t = app.tab_sam
+    t.var_src.set(klein)
+    t.var_dst.set(os.path.join(ARBEIT, "wolkenziel"))
+    vorher_warnungen = len(bedienung.warnungen)
+    t.start(True)                       # Probelauf -- es wird nichts geschrieben
+    warte(t, app)
+    b.prueft("Nur online", "der Probelauf warnt einmal",
+             vorher_warnungen + 1, len(bedienung.warnungen))
+    b.prueft("Nur online", "und sagt, was dagegen zu tun ist", True,
+             "Immer auf diesem Gerät behalten" in bedienung.warnungen[-1],
+             bedienung.warnungen[-1][:60])
+    b.prueft("Nur online", "auch die Statuszeile nennt sie", True,
+             "nur online" in t.status.cget("text"), t.status.cget("text"))
+    b.prueft("Nur online", "und der Probelauf hat nichts geschrieben", False,
+             os.path.exists(os.path.join(ARBEIT, "wolkenziel")))
+finally:
+    d.nur_online = echt_nur_online
+
+# ================================================================
 print("Einstellungen über einen Neustart")
 alt_grenze = app.var_limit.get()
 alt_faeden = app.var_workers.get()

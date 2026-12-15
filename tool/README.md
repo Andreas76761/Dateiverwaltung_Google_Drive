@@ -34,7 +34,7 @@ grossen Vorgänge gibt es einen Probelauf, der nur zählt und rechnet.
 
 | Register | Phase | Was es tut |
 |---|---|---|
-| **Inventur** | 1 | Ordner einlesen, Aufteilung nach Art zeigen, Inventur und Register der Übergrossen als CSV sichern |
+| **Inventur** | 1 | Ordner einlesen, Aufteilung nach Art zeigen, Dateien erkennen, die nur in der Wolke liegen, Inventur und Register der Übergrossen als CSV sichern |
 | **Regeln** | 2 | Grössengrenze, Video, Ausschlusslisten — bearbeitbar, gespeichert, an einem Ordner erprobbar |
 | **Sammeln** | 3 | Aus einer Quelle auf die Sammelplatte kopieren, mit Grössengrenze und Ausschlussliste |
 | **Dubletten** | 4 | Inhaltsgleiche Dateien über die Prüfsumme finden, Original bestimmen, Rest in Quarantäne |
@@ -167,6 +167,16 @@ bleiben aussen vor, solange es kleine gibt: jede Probe muss aus Drive herunterge
 Der Bericht als CSV nennt jede Fundstelle einzeln — fehlt in Drive, nur in Drive, Grösse
 weicht ab, Stichprobe — und ist damit das Dokument für „fertig". Verändert wird nichts.
 
+**Dateien, die nur online liegen**, erkennt das Programm und sagt es, bevor etwas kopiert
+wird. OneDrive, Dropbox und iCloud halten im Ordner oft nur eine Hülle vor: der Name steht
+da, der Inhalt liegt in der Wolke. Windows vermerkt das in den Dateimerkmalen, und Register 1
+zählt sie in der Statuszeile. Der **Probelauf** von Register 3 warnt zusätzlich in einem
+Fenster und sagt, was zu tun ist — im Explorer „Immer auf diesem Gerät behalten", dann den
+Abgleich abwarten. Sonst holt Windows die Dateien einzeln mitten im Kopieren aus der Wolke:
+das dauert, braucht denselben Platz noch einmal, und es schlägt fehl, wenn der Dienst gerade
+nicht erreichbar ist. Im Vorgehensplan steht dieser Fall als *kritisch* — jetzt findet ihn
+das Programm selbst.
+
 **Lange Pfade** über 260 Zeichen werden auf Windows korrekt behandelt, ebenso Netzlaufwerke.
 
 **Namenskollisionen** beim Einsortieren führen nie zum Überschreiben — es wird eine Nummer
@@ -215,6 +225,7 @@ Was sie im Einzelnen tut, steht in [tool/pruefung/README.md](pruefung/README.md)
 | Abbrechen | mitten im Lauf gestoppt | keine halbe Datei, Quelle unverändert |
 | Quarantäne | 381 Duplikate verschoben | alle wieder auffindbar, nichts verschwunden |
 | Einstellungen | Grenze und Fäden | über einen Neustart hinweg gemerkt |
+| Nur online | Dateimerkmale der Wolkenspeicher, nachgestellt | die vier Merkmale werden richtig gedeutet; Register 1 nennt solche Dateien, der Probelauf warnt und sagt was zu tun ist, geschrieben wird dabei nichts |
 | Abdruck-Speicher | Abschneiden, Aufräumen, Abbruch | beim Abschneiden bleiben die neu berechneten; nach einem vollständigen Lauf werden verschwundene Dateien vergessen, nach einem Abbruch nichts |
 
 Tempo an diesem Bestand: Inventur 0,4 s · Sammeln 4,6 s · Wiederholung 0,6 s ·

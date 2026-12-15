@@ -1641,7 +1641,7 @@
         <table>
           <thead><tr><th>Fallstrick</th><th>Was passiert</th><th>Gegenmittel</th></tr></thead>
           <tbody>
-            <tr><td><span class="pill risk">kritisch</span> <b>Platzhalter statt Dateien</b></td><td>„Nur online“-Dateien aus OneDrive, Dropbox oder iCloud werden als Hüllen von wenigen Bytes kopiert. Der Ordner sieht vollständig aus, ist aber leer.</td><td>Vor dem Kopieren „Immer auf diesem Gerät behalten“ setzen, Sync abwarten. Stichprobe: Dateigrösse im Sammelordner prüfen.</td></tr>
+            <tr><td><span class="pill risk">kritisch</span> <b>Platzhalter statt Dateien</b></td><td>„Nur online“-Dateien aus OneDrive, Dropbox oder iCloud werden als Hüllen von wenigen Bytes kopiert. Der Ordner sieht vollständig aus, ist aber leer.</td><td>Das <b>Werkzeug</b> findet sie von allein: Register <em>1 · Inventur</em> zählt sie in der Statuszeile, und der Probelauf von Register <em>3 · Sammeln</em> warnt in einem Fenster, bevor etwas kopiert wird. Dann im Explorer „Immer auf diesem Gerät behalten“ setzen und den Abgleich abwarten. Stichprobe danach: Dateigrösse im Sammelordner prüfen.</td></tr>
             <tr><td><span class="pill risk">kritisch</span> <b>Löschen statt verschieben</b></td><td>Ein Fehlklick in AllDup oder dupeGuru entfernt tausende Dateien endgültig. Das eigene Werkzeug hat deshalb gar keine Löschfunktion.</td><td>Immer „Verschieben nach“ wählen. Die Aktion vor dem ersten grossen Lauf an fünf Testdateien üben.</td></tr>
             <tr><td><b>Zu lange Pfade</b></td><td>Windows bricht ab 260 Zeichen mitten im Kopieren ab, oft ohne klare Meldung.</td><td>Sammelpfad kurz halten: <code>D:\S\PC1</code>. Fehlerprotokoll von FreeFileSync nach jedem Lauf ansehen.</td></tr>
             <tr><td><b>Outlook-Postfächer</b></td><td>Mails liegen in einer einzigen PST- oder OST-Datei, die schnell mehrere Gigabyte gross wird und damit weit über der Grenze liegt. OST-Dateien lassen sich ausserdem nur mit dem zugehörigen Konto öffnen.</td><td>In Outlook <em>Datei → Öffnen und Exportieren → Importieren/Exportieren</em>, ordnerweise in mehrere PST-Dateien exportieren. Was dann noch zu gross ist, kommt ins Register.</td></tr>
@@ -1945,7 +1945,7 @@
       <li><b>2</b>offen · Repository</li>
       <li><b>1</b>wartet auf mich</li>
       <li><b>6</b>später, nach Phase 6</li>
-      <li><b>8</b>erledigt</li>
+      <li><b>9</b>erledigt</li>
     </ul>
 
     <h3>Zuerst: die Festlegungen aus Phase 0</h3>
@@ -2146,6 +2146,11 @@
           <tr><th>Am</th><th>Was</th><th>Steckt wo</th></tr>
         </thead>
         <tbody>
+          <tr class="fertig">
+            <td class="wann">15.12.2026</td>
+            <td><b>Dateien, die nur online liegen</b> — das Werkzeug erkennt die Hüllen von OneDrive, Dropbox und iCloud selbst und warnt, bevor kopiert wird; damit ist das kritische Risiko aus dem Plan keine Handarbeit mehr</td>
+            <td class="mono">1, 3</td>
+          </tr>
           <tr class="fertig">
             <td class="wann">04.12.2026</td>
             <td><b>Register To-do, Sortieren und Suchen in jeder Tabelle</b> — dazu zwei Funde aus dem Durchsehen: ein abgebrochener Abgleich sah aus wie ein fertiger und nannte eine einwandfreie Datei unlesbar, und die Zeile „… weitere“ im Explorer meinte eine fremde Datei</td>
