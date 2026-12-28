@@ -113,7 +113,15 @@ t.start(False)
 warte(t, app)
 kopiert = gemeinsam.bestand(ziel)
 b.prueft("3 Sammeln", "kopierte Dateien", soll_mit, len(kopiert))
-b.prueft("3 Sammeln", "Probelauf und Ausführung gleich", probelauf, t.summary.cget("text"))
+# Anzahl und Volumen muessen gleich sein -- das ist das Versprechen des
+# Probelaufs. Der freie Platz steht nur beim Probelauf dabei: er ist eine
+# Beobachtung und nach dem Kopieren naturgemaess ein anderer.
+b.prueft("3 Sammeln", "Probelauf und Ausführung gleich",
+         probelauf.split(" · braucht")[0], t.summary.cget("text"))
+b.prueft("3 Sammeln", "der Probelauf nennt den freien Platz", True,
+         " · braucht" in probelauf, probelauf)
+b.prueft("3 Sammeln", "die Ausführung nennt ihn nicht mehr", False,
+         " · braucht" in t.summary.cget("text"), t.summary.cget("text"))
 b.prueft("3 Sammeln", "Quelle unverändert", (0, 0, 0),
          gemeinsam.unterschied(vorher, gemeinsam.bestand(QUELLE)))
 b.prueft("3 Sammeln", "kein Video mitgefahren", 0,

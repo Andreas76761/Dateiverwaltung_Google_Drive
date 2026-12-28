@@ -2851,7 +2851,12 @@ class SammelnTab(Section):
         # Was wirklich geschrieben wird: schon Vorhandenes zaehlt nicht
         # mit. Beim Probelauf steht genau das in rep["bytes"].
         noetig = rep["bytes"]
-        frei = freier_platz(self.var_dst.get().strip())
+        frei = freier_platz(self.var_dst.get().strip()) if dry else None
+        # Nur beim Probelauf: der freie Platz ist eine Beobachtung, kein
+        # Versprechen. Nach dem Kopieren ist er ein anderer, und in der
+        # Zusammenfassung stuende dann eine Zahl, die sich zwischen
+        # Probelauf und Ausfuehrung aendert -- ausgerechnet in der
+        # Zeile, an der man die beiden vergleicht.
         platz = ""
         if frei is not None:
             platz = " · braucht {} · frei {}".format(fmt_size(noetig), fmt_size(frei))
