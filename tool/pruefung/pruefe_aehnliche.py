@@ -30,7 +30,7 @@ wahl = sys.argv[1] if len(sys.argv) > 1 else "1"
 schaerfen = [0, 1, 2] if wahl == "alle" else [int(wahl)]
 
 bedienung = gemeinsam.Bedienung(d)
-app = d.App()
+app = gemeinsam.fenster(d)
 app.update()
 
 

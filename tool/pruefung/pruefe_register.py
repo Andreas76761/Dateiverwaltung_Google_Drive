@@ -69,7 +69,7 @@ W["jahre"].update(heic_jahre)
 print("{} Dateien im Quellbestand, {} davon sollen mitfahren\n".format(
     len(vorher), soll_mit))
 
-app = d.App()
+app = gemeinsam.fenster(d)
 app.var_limit.set(str(int(W["grenze_mb"])))
 app.var_skip_video.set(True)
 app.var_workers.set("4")

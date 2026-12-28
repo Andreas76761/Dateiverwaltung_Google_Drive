@@ -27,6 +27,28 @@ Gigabyte. Woanders hin:
 DATEIUMZUG_PRUEFUNG=/pfad/zum/pruefstand python3 tool/pruefung/alles.py
 ```
 
+## Was dafür dasein muss
+
+| | Wofür | Fehlt es, dann |
+|---|---|---|
+| **Python 3.10 oder neuer** | das Programm selbst | — |
+| **Tkinter** | die Oberfläche, die geprüft wird | sagt die Prüfung es und nennt das Paket |
+| **Xvfb** (nur ohne Bildschirm) | ein Fenster für die Dauer des Laufs | sagt die Prüfung es und nennt den Aufruf |
+| **ImageMagick** (freiwillig) | der Bildbestand für Register 5b | wird dieser Teil genannt und übersprungen |
+
+Unter Windows ist Tkinter bei Python dabei und ein Bildschirm ohnehin da; dort
+genügt Python. Unter Linux liegt Tkinter in einem eigenen Paket:
+
+```
+sudo apt-get install python3-tk xvfb imagemagick     # Debian, Ubuntu
+sudo dnf install python3-tkinter xorg-x11-server-Xvfb ImageMagick   # Fedora
+```
+
+Fehlt etwas, bricht die Prüfung nicht mit einem Importfehler ab, der wie ein
+Fehler im Programm aussieht, sondern sagt in einem Satz, was fehlt und wie es
+nachzuholen ist — und nennt, wenn auf demselben Rechner ein anderer Python mit
+Tkinter liegt, gleich dessen Pfad.
+
 ## Was wozu gehört
 
 | Skript | Was es tut | Braucht |

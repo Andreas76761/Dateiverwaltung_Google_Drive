@@ -41,7 +41,7 @@ da = gemeinsam.bestand(QUELLE)
 soll_alle = len(da)
 soll_mit = soll_alle - len(W["junk"]) - len(W["video"]) - len(W["ueber_grenze"])
 
-app = d.App()
+app = gemeinsam.fenster(d)
 app.var_limit.set(str(int(W["grenze_mb"])))
 app.var_skip_video.set(True)
 app.update()

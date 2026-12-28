@@ -8,19 +8,96 @@ eine Oberflaeche bedient, hinter der niemand sitzt.
 
 import hashlib
 import os
+import re
+import subprocess
 import sys
 import tempfile
 import time
 
 
+def _python_mit_tkinter():
+    """Ein anderer Python auf diesem Rechner, der Tkinter mitbringt."""
+    for ordner in ("/usr/bin", "/usr/local/bin"):
+        try:
+            namen = sorted(os.listdir(ordner))
+        except OSError:
+            continue
+        for n in namen:
+            if not re.match(r"^python3(\.\d+)?$", n):
+                continue
+            pfad = os.path.join(ordner, n)
+            if os.path.realpath(pfad) == os.path.realpath(sys.executable):
+                continue
+            try:
+                fertig = subprocess.run([pfad, "-c", "import tkinter"],
+                                        capture_output=True, timeout=30)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if fertig.returncode == 0:
+                return pfad
+    return None
+
+
 def werkzeug():
-    """Laedt das Programm aus dem Ordner darueber."""
+    """
+    Laedt das Programm aus dem Ordner darueber.
+
+    Fehlt Tkinter, bricht der Import mit einer Meldung ab, die wie ein
+    Fehler im Programm aussieht. Sie ist keiner: unter Windows ist
+    Tkinter bei Python dabei, unter Linux liegt es in einem eigenen
+    Paket. Das hier einmal zu sagen ist billiger, als es jedes Mal neu
+    herauszufinden.
+    """
     hier = os.path.dirname(os.path.abspath(__file__))
     oben = os.path.dirname(hier)
     if oben not in sys.path:
         sys.path.insert(0, oben)
-    import dateiumzug
+    try:
+        import dateiumzug
+    except ImportError as fehlt:
+        if "tkinter" not in str(fehlt):
+            raise
+        print("Tkinter fehlt in diesem Python ({}, {}).".format(
+            sys.version.split()[0], sys.executable))
+        print()
+        print("Das Programm baut seine Oberfläche damit, und die Prüfung")
+        print("bedient genau diese Oberfläche. Unter Windows ist Tkinter bei")
+        print("Python dabei, unter Linux liegt es in einem eigenen Paket:")
+        print()
+        print("    sudo apt-get install python3-tk     (Debian, Ubuntu)")
+        print("    sudo dnf install python3-tkinter    (Fedora)")
+        anderer = _python_mit_tkinter()
+        if anderer:
+            print()
+            print("Auf diesem Rechner hat es {} bereits — damit geht es sofort:".format(
+                anderer))
+            print()
+            print("    {} {}".format(anderer, sys.argv[0] or "tool/pruefung/alles.py"))
+        sys.exit(2)
     return dateiumzug
+
+
+def fenster(d):
+    """
+    Oeffnet das Programmfenster -- oder sagt, warum es nicht aufgeht.
+
+    Auf einem Server ohne Anzeige scheitert Tk mit "no display name".
+    Auch das sieht nach einem Fehler im Programm aus und ist keiner.
+    """
+    try:
+        return d.App()
+    except d.tk.TclError as grund:
+        if "display" not in str(grund).lower():
+            raise
+        print("Keine Anzeige vorhanden — Tk sagt: {}".format(grund))
+        print()
+        print("Die Prüfung bedient ein echtes Fenster. Auf einem Rechner ohne")
+        print("Bildschirm stellt Xvfb eines bereit, nur für die Dauer des Laufs:")
+        print()
+        print("    sudo apt-get install xvfb")
+        print("    xvfb-run -a {} {}".format(
+            sys.executable, sys.argv[0] or "tool/pruefung/alles.py"))
+        sys.exit(2)
 
 
 def arbeitsordner(unterordner=""):
