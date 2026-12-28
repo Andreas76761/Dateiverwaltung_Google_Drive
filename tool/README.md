@@ -30,6 +30,12 @@ klicken, dann auf **Trotzdem ausführen**.
 Jede Aktion, die etwas auf der Platte verändert, fragt vorher nach. Für die beiden
 grossen Vorgänge gibt es einen Probelauf, der nur zählt und rechnet.
 
+Eine einzige Ausnahme gibt es, und sie betrifft keine fremde Datei: bricht eine Kopie
+mitten im Schreiben ab — volle Platte, abgezogene Platte —, räumt das Programm die
+angefangene Zieldatei weg. Die hat es Sekunden vorher selbst angelegt und nie zu Ende
+geschrieben; sie gehört niemandem. Bliebe sie liegen, hielte der empfohlene
+Wiederholungslauf sie für die fertige Datei.
+
 ## Die Register
 
 | Register | Phase | Was es tut |
@@ -225,6 +231,7 @@ Was sie im Einzelnen tut, steht in [tool/pruefung/README.md](pruefung/README.md)
 | Abbrechen | mitten im Lauf gestoppt | keine halbe Datei, Quelle unverändert |
 | Quarantäne | 381 Duplikate verschoben | alle wieder auffindbar, nichts verschwunden |
 | Einstellungen | Grenze und Fäden | über einen Neustart hinweg gemerkt |
+| Abgebrochene Kopie | Fehlschlag mitten im Schreiben, dann Wiederholung | am Ziel bleibt keine Hülle, die heile Datei ist vollständig, und die Wiederholung meldet den Fehlschlag wieder |
 | Nur online | Dateimerkmale der Wolkenspeicher, nachgestellt | die vier Merkmale werden richtig gedeutet; Register 1 nennt solche Dateien, der Probelauf warnt und sagt was zu tun ist, geschrieben wird dabei nichts |
 | Abdruck-Speicher | Abschneiden, Aufräumen, Abbruch | beim Abschneiden bleiben die neu berechneten; nach einem vollständigen Lauf werden verschwundene Dateien vergessen, nach einem Abbruch nichts |
 
@@ -257,8 +264,16 @@ Sechs Fehler, alle behoben. Zwei davon hätten beim ersten echten Lauf zugeschla
 
 ### Was das Durchsehen des Codes gefunden hat
 
-Sieben weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
+Acht weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
 eines gemeinsam: keiner meldete sich.
+
+- **Eine abgebrochene Kopie blieb als Hülle am Ziel liegen** — und der Wiederholungslauf
+  hielt sie für die fertige Datei. Nachgestellt mit einer vollen Platte: von einer 5-MB-Datei
+  landeten 2.097.152 Byte am Ziel, der Lauf meldete korrekt *1 fehlgeschlagen* — und der
+  zweite Lauf, den der Plan ausdrücklich empfiehlt, meldete *1 übersprungen, 0
+  fehlgeschlagen*. Die abgeschnittene Datei galt damit als erledigt und wäre nach Drive
+  gewandert; aufgefallen wäre sie frühestens in Phase 9 bei der Stichprobe. Jetzt wird die
+  angefangene Datei weggeräumt, und die Wiederholung meldet den Fehlschlag wieder.
 
 - **Die Zeile „… weitere" im Explorer war anklickbar und meinte eine fremde Datei.** Zeigt
   eine Seite mehr Dateien als die Tabelle darstellt, steht unten eine Platzhalterzeile. Die

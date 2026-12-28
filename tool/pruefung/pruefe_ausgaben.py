@@ -47,6 +47,35 @@ app.var_skip_video.set(True)
 app.update()
 
 # ================================================================
+#  Eine Kopie, die mitten im Schreiben scheitert, darf am Ziel nichts
+#  zurueckhalten. Vorher blieb dort eine Huelle liegen -- bei voller
+#  Platte eine abgeschnittene Datei --, und der empfohlene
+#  Wiederholungslauf meldete sie als "schon vorhanden". Hier wird die
+#  Quelle unlesbar gemacht, indem an ihrer Stelle ein Ordner steht; das
+#  geht ueberall und laeuft durch denselben Weg wie eine volle Platte.
+print("Abgebrochene Kopie")
+TEIL = gemeinsam.arbeitsordner("teilkopie")
+shutil.rmtree(TEIL, ignore_errors=True)
+t_quelle, t_ziel = os.path.join(TEIL, "quelle"), os.path.join(TEIL, "ziel")
+os.makedirs(t_quelle)
+os.makedirs(t_ziel)
+with open(os.path.join(t_quelle, "heil.txt"), "wb") as f:
+    f.write(b"vollstaendig" * 100)
+os.makedirs(os.path.join(t_quelle, "kaputt.txt"))
+posten = [(os.path.join(t_quelle, n), os.path.join(t_ziel, n), 1200)
+          for n in ("heil.txt", "kaputt.txt")]
+erst = d.transfer(posten, d.Job(d.queue.Queue()), dry_run=False, workers=1)
+b.prueft("Kopie", "die heile Datei kommt an, die andere scheitert", (1, 0, 1),
+         (erst["ok"], erst["skip"], erst["fail"]))
+b.prueft("Kopie", "am Ziel liegt keine Hülle", ["heil.txt"], sorted(os.listdir(t_ziel)))
+b.prueft("Kopie", "und sie ist vollständig", 1200,
+         os.path.getsize(os.path.join(t_ziel, "heil.txt")))
+nochmal = d.transfer(posten, d.Job(d.queue.Queue()), dry_run=False, workers=1)
+b.prueft("Kopie", "die Wiederholung meldet den Fehlschlag wieder", (0, 1, 1),
+         (nochmal["ok"], nochmal["skip"], nochmal["fail"]))
+shutil.rmtree(TEIL, ignore_errors=True)
+
+# ================================================================
 print("Register 1 · Listen sichern")
 t = app.tab_inv
 t.var_path.set(QUELLE)

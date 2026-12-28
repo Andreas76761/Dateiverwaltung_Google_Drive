@@ -2007,8 +2007,24 @@ def _copy_exclusive(src, dst, size):
                     break
                 fdst.write(block)
                 written += len(block)
-    finally:
         fdst.close()
+    except BaseException:
+        # Angefangen und nicht fertig geworden -- volle Platte,
+        # abgezogene Platte, unlesbare Quelle. Was am Ziel liegt, hat
+        # dieses Programm vor Sekunden selbst angelegt und nie zu Ende
+        # geschrieben; es gehoert niemandem. Es bleibt nicht liegen:
+        # sonst haelt der empfohlene Wiederholungslauf die Huelle fuer
+        # die Datei und meldet "schon vorhanden". Das ist die einzige
+        # Stelle, an der das Programm etwas entfernt.
+        try:
+            fdst.close()
+        except OSError:
+            pass
+        try:
+            os.remove(long_path(dst))
+        except OSError:
+            pass
+        raise
     try:
         shutil.copystat(long_path(src), long_path(dst))
     except OSError:
