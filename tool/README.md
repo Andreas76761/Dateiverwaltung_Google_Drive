@@ -42,7 +42,7 @@ Wiederholungslauf sie für die fertige Datei.
 |---|---|---|
 | **Inventur** | 1 | Ordner einlesen, Aufteilung nach Art zeigen, Dateien erkennen, die nur in der Wolke liegen, Inventur und Register der Übergrossen als CSV sichern |
 | **Regeln** | 2 | Grössengrenze, Video, Ausschlusslisten — bearbeitbar, gespeichert, an einem Ordner erprobbar |
-| **Sammeln** | 3 | Aus einer Quelle auf die Sammelplatte kopieren, mit Grössengrenze und Ausschlussliste |
+| **Sammeln** | 3 | Aus einer Quelle auf die Sammelplatte kopieren, mit Grössengrenze und Ausschlussliste; der Probelauf prüft vorher, ob der Platz reicht |
 | **Dubletten** | 4 | Inhaltsgleiche Dateien über die Prüfsumme finden, Original bestimmen, Rest in Quarantäne |
 | **Bilder** | 5 | Bilder nach Aufnahmejahr einsortieren — EXIF, sonst Dateiname, sonst Dateidatum |
 | **Ähnliche** | 5b | Dieselbe Aufnahme in anderer Grösse oder Qualität finden — über den Bildinhalt, nicht über die Prüfsumme |
@@ -173,6 +173,13 @@ bleiben aussen vor, solange es kleine gibt: jede Probe muss aus Drive herunterge
 Der Bericht als CSV nennt jede Fundstelle einzeln — fehlt in Drive, nur in Drive, Grösse
 weicht ab, Stichprobe — und ist damit das Dokument für „fertig". Verändert wird nichts.
 
+**Ob der Platz reicht**, rechnet der Probelauf von Register 3 nach, bevor eine Datei bewegt
+wird: er stellt die zu schreibende Menge neben das, was am Ziel frei ist — beides steht in
+der Zusammenfassung. Wird es knapp (weniger als zehn Prozent Luft), sagt er es in einem
+Fenster, samt Hinweis, dass die Quarantäne aus Register 4 später noch dazukommt. Der
+Zielordner muss dafür noch nicht existieren; gefragt wird dann das Laufwerk darüber. Wer
+erst beim Kopieren merkt, dass es nicht passt, hat Stunden umsonst laufen lassen.
+
 **Dateien, die nur online liegen**, erkennt das Programm und sagt es, bevor etwas kopiert
 wird. OneDrive, Dropbox und iCloud halten im Ordner oft nur eine Hülle vor: der Name steht
 da, der Inhalt liegt in der Wolke. Windows vermerkt das in den Dateimerkmalen, und Register 1
@@ -231,6 +238,7 @@ Was sie im Einzelnen tut, steht in [tool/pruefung/README.md](pruefung/README.md)
 | Abbrechen | mitten im Lauf gestoppt | keine halbe Datei, Quelle unverändert |
 | Quarantäne | 381 Duplikate verschoben | alle wieder auffindbar, nichts verschwunden |
 | Einstellungen | Grenze und Fäden | über einen Neustart hinweg gemerkt |
+| Platz am Ziel | echte Auskunft des Dateisystems, dazu untergeschobene Werte | stimmt auch für einen Zielordner, den es noch nicht gibt; bei genug Platz nur die Zahlen, bei zu wenig eine Warnung — und der Probelauf schreibt weiter nichts |
 | Abgebrochene Kopie | Fehlschlag mitten im Schreiben, dann Wiederholung | am Ziel bleibt keine Hülle, die heile Datei ist vollständig, und die Wiederholung meldet den Fehlschlag wieder |
 | Nur online | Dateimerkmale der Wolkenspeicher, nachgestellt | die vier Merkmale werden richtig gedeutet; Register 1 nennt solche Dateien, der Probelauf warnt und sagt was zu tun ist, geschrieben wird dabei nichts |
 | Abdruck-Speicher | Abschneiden, Aufräumen, Abbruch | beim Abschneiden bleiben die neu berechneten; nach einem vollständigen Lauf werden verschwundene Dateien vergessen, nach einem Abbruch nichts |

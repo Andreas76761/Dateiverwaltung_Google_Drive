@@ -149,6 +149,26 @@ def long_path(path):
     return "\\\\?\\" + p
 
 
+def freier_platz(pfad):
+    """
+    Wieviel am Ziel noch frei ist, in Bytes -- None, wenn unbekannt.
+
+    Der Zielordner muss noch nicht existieren: gefragt wird dann der
+    naechste Ordner darueber, der es gibt. Auf demselben Laufwerk ist
+    das dieselbe Antwort.
+    """
+    p = os.path.abspath(pfad)
+    while p and not os.path.isdir(p):
+        oben = os.path.dirname(p)
+        if oben == p:
+            return None
+        p = oben
+    try:
+        return shutil.disk_usage(long_path(p)).free
+    except OSError:
+        return None
+
+
 def short_path(path):
     """Macht long_path fuer die Anzeige wieder lesbar."""
     if path.startswith("\\\\?\\UNC\\"):
@@ -2828,7 +2848,15 @@ class SammelnTab(Section):
             self.say("Abgebrochen.")
             return
         total = sum(e.size for e in chosen)
-        self.summary.configure(text="{} Dateien · {}".format(fmt_count(len(chosen)), fmt_size(total)))
+        # Was wirklich geschrieben wird: schon Vorhandenes zaehlt nicht
+        # mit. Beim Probelauf steht genau das in rep["bytes"].
+        noetig = rep["bytes"]
+        frei = freier_platz(self.var_dst.get().strip())
+        platz = ""
+        if frei is not None:
+            platz = " · braucht {} · frei {}".format(fmt_size(noetig), fmt_size(frei))
+        self.summary.configure(text="{} Dateien · {}{}".format(
+            fmt_count(len(chosen)), fmt_size(total), platz))
         wolke = [e for e in chosen if e.online]
         wort = "Probelauf" if dry else "Kopiert"
         self.say("{}: {} bereit, {} übersprungen (schon vorhanden), {} fehlgeschlagen. "
@@ -2836,6 +2864,20 @@ class SammelnTab(Section):
                      wort, fmt_count(rep["ok"]), fmt_count(rep["skip"]),
                      fmt_count(rep["fail"]),
                      " · {} liegen nur online".format(fmt_count(len(wolke))) if wolke else ""))
+        # Der Probelauf ist der Moment, in dem es noch etwas nuetzt: wer
+        # erst beim Kopieren merkt, dass der Platz nicht reicht, hat
+        # Stunden umsonst laufen lassen und einen halb gefuellten
+        # Zielordner. Zehn Prozent Luft, weil der Zielordner selbst,
+        # die Quarantaene und das Dateisystem auch noch etwas brauchen.
+        if dry and frei is not None and noetig > frei * 0.9:
+            messagebox.showwarning(
+                APP_NAME,
+                "Der Platz am Ziel wird knapp.\n\n"
+                "Zu kopieren:  {}\nFrei:         {}\n\n"
+                "Das reicht nicht oder nur eben. Vor dem Kopieren eine grössere "
+                "Platte nehmen oder die Quelle in Abschnitten übertragen — und "
+                "daran denken, dass die Quarantäne aus Register 4 später noch "
+                "dazukommt.".format(fmt_size(noetig), fmt_size(frei)))
         # Beim Probelauf ist noch Zeit, etwas daran zu aendern -- danach
         # laedt Windows die Dateien mitten im Kopieren aus der Wolke.
         if wolke and dry:

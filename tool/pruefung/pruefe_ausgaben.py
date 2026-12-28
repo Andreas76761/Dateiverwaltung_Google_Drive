@@ -76,6 +76,49 @@ b.prueft("Kopie", "die Wiederholung meldet den Fehlschlag wieder", (0, 1, 1),
 shutil.rmtree(TEIL, ignore_errors=True)
 
 # ================================================================
+#  Platz am Ziel. Die Auskunft selbst kommt vom Dateisystem; geprueft
+#  wird, dass sie auch fuer einen noch nicht angelegten Zielordner
+#  stimmt, und was der Probelauf daraus macht.
+# ================================================================
+print("Platz am Ziel")
+b.prueft("Platz", "für einen vorhandenen Ordner", True,
+         (d.freier_platz(ARBEIT) or 0) > 0, str(d.freier_platz(ARBEIT)))
+b.prueft("Platz", "und für einen, den es noch nicht gibt, derselbe",
+         d.freier_platz(ARBEIT),
+         d.freier_platz(os.path.join(ARBEIT, "gibt", "es", "noch", "nicht")))
+
+platz_quelle = os.path.join(QUELLE, "PC1", "Dokumente")
+platz_ziel = os.path.join(ARBEIT, "platzziel")
+echt_frei = d.freier_platz
+try:
+    d.freier_platz = lambda pfad: 1 << 40           # ein Terabyte frei
+    t = app.tab_sam
+    t.var_src.set(platz_quelle)
+    t.var_dst.set(platz_ziel)
+    app.update()
+    vorher_warnungen = len(bedienung.warnungen)
+    t.start(True)
+    warte(t, app)
+    b.prueft("Platz", "genug Platz: keine Warnung",
+             vorher_warnungen, len(bedienung.warnungen))
+    b.prueft("Platz", "aber die Zahlen stehen da", True,
+             "frei" in t.summary.cget("text"), t.summary.cget("text"))
+
+    d.freier_platz = lambda pfad: 1 << 10           # ein Kilobyte frei
+    vorher_warnungen = len(bedienung.warnungen)
+    t.start(True)
+    warte(t, app)
+    b.prueft("Platz", "zu wenig Platz: eine Warnung",
+             vorher_warnungen + 1, len(bedienung.warnungen))
+    b.prueft("Platz", "und sie sagt, worum es geht", True,
+             "Platz am Ziel wird knapp" in bedienung.warnungen[-1],
+             bedienung.warnungen[-1][:40])
+    b.prueft("Platz", "der Probelauf hat trotzdem nichts geschrieben", False,
+             os.path.exists(platz_ziel))
+finally:
+    d.freier_platz = echt_frei
+
+# ================================================================
 print("Register 1 · Listen sichern")
 t = app.tab_inv
 t.var_path.set(QUELLE)

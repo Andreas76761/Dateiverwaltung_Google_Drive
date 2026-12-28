@@ -1096,7 +1096,7 @@
               <li><b>Quellenliste</b> anlegen: jede Quelle bekommt ein kurzes Kürzel, das nie wieder geändert wird — <code>PC1</code> bis <code>PC4</code>, <code>EXT1</code> ff., <code>DBX</code>, <code>ODR</code>, <code>ICL</code>, <code>GD2</code>. Dazu Notiz: welches Gerät, welche Laufwerke, wer nutzt es.</li>
               <li><b>Sammelrechner bestimmen.</b> Erstes Kriterium: das LAN-Kabel muss ihn erreichen. Zweites: freier Platz. Von ihm aus laufen Dublettensuche und Upload; er ist für ein bis zwei Wochen die Zentrale.</li>
               <li><b>Kabel jetzt schon legen und testen</b>, nicht erst in Phase 6. Auf <code>speedtest.net</code> den Upload-Wert mit Kabel messen und notieren — daraus ergibt sich, wie lange Phase 6 dauert und wie du sie einteilst.</li>
-              <li><b>Sammelplatte prüfen:</b> Dateisystem <b>NTFS</b> (im Explorer unter Eigenschaften ablesbar), freier Platz mindestens in Höhe des Gesamtvolumens aus Phase 1 plus 20 Prozent Reserve für die Quarantäne.</li>
+              <li><b>Sammelplatte prüfen:</b> Dateisystem <b>NTFS</b> (im Explorer unter Eigenschaften ablesbar), freier Platz mindestens in Höhe des Gesamtvolumens aus Phase 1 plus 20 Prozent Reserve für die Quarantäne. Nachrechnen muss man das nicht selbst: der Probelauf in Register <em>3 · Sammeln</em> stellt die zu schreibende Menge neben den freien Platz und warnt, wenn es knapp wird.</li>
               <li><b>Freien Drive-Speicher ablesen</b> unter <code>one.google.com/storage</code>. Die 5 TB teilen sich Drive, Gmail und Fotos — massgeblich ist, was davon übrig ist. Zahl in die Quellenliste eintragen, sie ist die Obergrenze für Phase 6. <b>Bilder brauchen darin Platz für anderthalb Kopien</b>: das Original in Drive plus die komprimierte in Google Fotos.</li>
               <li>Werkzeuge installieren (siehe <a href="#werkzeuge">Werkzeuge</a>): WizTree, Everything und FreeFileSync auf allen vier Rechnern, AllDup und Drive für Desktop nur auf dem Sammelrechner.</li>
               <li>Google Drive für Desktop <b>nur auf dem Sammelrechner</b> einrichten, Zielordner als gestreamten Ordner einbinden.</li>
@@ -2148,7 +2148,7 @@
         <tbody>
           <tr class="fertig">
             <td class="wann">28.12.2026</td>
-            <td><b>Abgebrochene Kopie hinterlässt nichts mehr</b> — bei voller oder abgezogener Platte blieb am Ziel eine abgeschnittene Datei liegen, die der Wiederholungslauf für fertig hielt; aufgefallen wäre sie erst in Phase 9</td>
+            <td><b>Abgebrochene Kopie hinterlässt nichts mehr</b> — bei voller oder abgezogener Platte blieb am Ziel eine abgeschnittene Datei liegen, die der Wiederholungslauf für fertig hielt; aufgefallen wäre sie erst in Phase 9. Dazu rechnet der Probelauf jetzt nach, ob der Platz am Ziel überhaupt reicht</td>
             <td class="mono">3</td>
           </tr>
           <tr class="fertig">
