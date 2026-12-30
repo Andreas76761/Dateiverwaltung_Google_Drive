@@ -3354,14 +3354,21 @@ def save_fingerprints(cache, benutzt=None, wurzel=None, grenze=ABDRUECKE_GRENZE)
             continue
         else:
             rest.append(pfad)
+    # Wie bei den Einstellungen: erst daneben, dann in einem Zug an die
+    # Stelle. Wer zwei Fenster offen hat, laesst sonst zwei Laeufe
+    # gleichzeitig in dieselbe Datei schreiben.
     try:
         path = fingerprint_file()
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", newline="", encoding="utf-8") as f:
+        neben = path + ".neu"
+        with open(neben, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, delimiter=";")
             for pfad in (vorrang + rest)[:grenze]:
                 v = cache[pfad]
                 w.writerow([pfad, v[0], v[1], "{:016x}".format(v[2]), v[3], v[4], v[5]])
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(neben, path)
     except OSError:
         pass
 
@@ -4137,6 +4144,16 @@ class KategorienTab(Section):
             dst = os.path.join(root, r["ziel"], os.path.basename(r["pfad"]))
             if os.path.isdir(long_path(src)):
                 items.append((src, dst))
+        # Die tiefsten zuerst. Ein Ordner kann in einem anderen liegen,
+        # der ebenfalls umzieht -- liegen lose Dateien direkt in PC1,
+        # bekommt PC1 eine eigene Zeile neben PC1/Fotos. Zieht PC1
+        # zuerst, nimmt es Fotos mit, und der eigene Vorschlag fuer
+        # Fotos geht ins Leere: es landet unter der Kategorie des
+        # Elternordners, und der Lauf meldet nur "fehlgeschlagen". Von
+        # innen nach aussen kommt jeder Ordner dorthin, wo sein eigener
+        # Vorschlag ihn haben will.
+        items.sort(key=lambda paar: paar[0].replace("/", os.sep).count(os.sep),
+                   reverse=True)
         if not items:
             messagebox.showinfo(APP_NAME, "Es gibt nichts zu verschieben — "
                                           "vermutlich ist schon alles einsortiert.")

@@ -303,6 +303,8 @@ b.prueft("Abdrücke", "nach einem Abbruch wird nichts vergessen",
 d.save_fingerprints(eigener, set(eigener))
 b.prueft("Abdrücke", "der eigene Speicher ist wieder da",
          len(eigener), len(d.load_fingerprints()))
+b.prueft("Abdrücke", "und keine Zwischendatei bleibt liegen", False,
+         os.path.exists(d.fingerprint_file() + ".neu"))
 
 # ================================================================
 #  Dateien, die nur in der Wolke liegen. Unter Windows vermerkt das

@@ -290,6 +290,39 @@ for ordner, kat in W["kategorie_ordner"].items():
 b.prueft("7 Kategorien", "Ordner richtig eingeordnet", len(W["kategorie_ordner"]), treffer)
 b.notiz("7 Kategorien", "Zusammenfassung", t.summary.cget("text"))
 
+# Ordner koennen ineinander liegen: lose Dateien direkt in PC1 geben PC1
+# eine eigene Zeile neben PC1/Fotos. Zieht der aeussere zuerst, nimmt er
+# den inneren mit, und dessen eigener Vorschlag geht ins Leere. Jeder
+# Ordner muss dort landen, wo sein eigener Vorschlag ihn haben will.
+schachtel = os.path.join(ARBEIT, "schachtel")
+shutil.rmtree(schachtel, ignore_errors=True)
+os.makedirs(os.path.join(schachtel, "PC1", "Fotos"))
+os.makedirs(os.path.join(schachtel, "PC1", "Vertraege"))
+with open(os.path.join(schachtel, "PC1", "lose.pdf"), "wb") as f:
+    f.write(b"P" * 200000)
+for i in range(4):
+    with open(os.path.join(schachtel, "PC1", "Fotos", "bild_%d.jpg" % i), "wb") as f:
+        f.write(b"J" * 300000)
+with open(os.path.join(schachtel, "PC1", "Vertraege", "vertrag.pdf"), "wb") as f:
+    f.write(b"V" * 500000)
+t.var_root.set(schachtel)
+t.start()
+warte(t, app)
+vorschlaege = {r["pfad"]: r["ziel"] for r in t.rows}
+b.prueft("7 Kategorien", "verschachtelte Ordner bekommen eigene Vorschläge",
+         {"PC1": "01_Dokumente", "PC1/Fotos": "07_Sonstiges",
+          "PC1/Vertraege": "01_Dokumente"}, vorschlaege)
+t.apply()
+warte(t, app)
+danach = sorted(rel for rel in gemeinsam.bestand(schachtel))
+b.prueft("7 Kategorien", "jeder Ordner landet bei seinem eigenen Vorschlag",
+         ["01_Dokumente/PC1/lose.pdf", "01_Dokumente/Vertraege/vertrag.pdf"]
+         + ["07_Sonstiges/Fotos/bild_%d.jpg" % i for i in range(4)],
+         danach)
+b.prueft("7 Kategorien", "und nichts schlägt dabei fehl", True,
+         "fehlgeschlagen: 0" in t.status.cget("text"), t.status.cget("text"))
+shutil.rmtree(schachtel, ignore_errors=True)
+
 # ================================================================
 print("Register 8 · Index")
 t = app.tab_idx

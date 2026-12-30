@@ -242,6 +242,7 @@ Was sie im Einzelnen tut, steht in [tool/pruefung/README.md](pruefung/README.md)
 | Abbrechen | mitten im Lauf gestoppt | keine halbe Datei, Quelle unverändert |
 | Quarantäne | 381 Duplikate verschoben | alle wieder auffindbar, nichts verschwunden |
 | Einstellungen | Grenze und Fäden | über einen Neustart hinweg gemerkt |
+| Verschachtelte Ordner | ein Ordner mit losen Dateien und zwei Unterordnern, drei verschiedene Ziele | jeder landet bei seinem eigenen Vorschlag, nichts schlägt fehl |
 | Einstellungsdatei | fehlend, heil, halb geschrieben, falscher Inhalt | fehlt sie, ist das kein Fehler; beschädigt wird sie beiseitegelegt und nicht überschrieben, der Inhalt bleibt erhalten, und das Fenster sagt es beim Start |
 | Platz am Ziel | echte Auskunft des Dateisystems, dazu untergeschobene Werte | stimmt auch für einen Zielordner, den es noch nicht gibt; bei genug Platz nur die Zahlen, bei zu wenig eine Warnung — und der Probelauf schreibt weiter nichts |
 | Abgebrochene Kopie | Fehlschlag mitten im Schreiben, dann Wiederholung | am Ziel bleibt keine Hülle, die heile Datei ist vollständig, und die Wiederholung meldet den Fehlschlag wieder |
@@ -277,8 +278,17 @@ Sechs Fehler, alle behoben. Zwei davon hätten beim ersten echten Lauf zugeschla
 
 ### Was das Durchsehen des Codes gefunden hat
 
-Neun weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
+Zehn weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
 eines gemeinsam: keiner meldete sich.
+
+- **Ineinander liegende Ordner landeten in der falschen Kategorie.** Liegen lose Dateien
+  direkt in `PC1`, bekommt `PC1` eine eigene Zeile neben `PC1/Fotos` — mit einem eigenen
+  Vorschlag. Verschoben wurde von aussen nach innen: `PC1` zog zuerst und nahm `Fotos` mit,
+  der eigene Vorschlag für `Fotos` ging ins Leere, und der Lauf meldete nur
+  *2 fehlgeschlagen*. Nachgestellt: die Fotos landeten unter `01_Dokumente` statt unter
+  `07_Sonstiges`. Jetzt wird von innen nach aussen verschoben, und jeder Ordner kommt dorthin,
+  wo sein eigener Vorschlag ihn haben will — im selben Versuch: *3 verschoben, 0
+  fehlgeschlagen*.
 
 - **Eine beschädigte Einstellungsdatei kostete die Regeln aus Phase 2 — lautlos.** Liess sie
   sich nicht lesen, startete das Programm mit den Voreinstellungen und sagte nichts; beim
