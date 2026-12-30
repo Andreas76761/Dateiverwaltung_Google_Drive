@@ -54,6 +54,16 @@ def werkzeug():
         sys.path.insert(0, oben)
     try:
         import dateiumzug
+        # Die Pruefung fasst die Einstellungen des Rechners nicht an, auf
+        # dem sie laeuft -- und auch nicht seinen Abdruck-Speicher, der
+        # gleich daneben liegt. Beides kommt in den Pruefordner. Sonst
+        # arbeitet sie mit Werten, die jemand anders gesetzt hat, und
+        # haengt an einem Speicher, der Abdruecke aus einem frueheren
+        # Pruefbestand enthaelt: gleicher Pfad, gleiche Groesse,
+        # gleicher Zeitstempel, anderes Bild.
+        eigene = os.path.join(arbeitsordner("einstellungen"),
+                              "einstellungen.json")
+        dateiumzug.settings_file = lambda: eigene
     except ImportError as fehlt:
         if "tkinter" not in str(fehlt):
             raise

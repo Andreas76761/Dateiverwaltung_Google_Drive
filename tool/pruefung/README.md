@@ -20,6 +20,12 @@ Minuten — die meiste Zeit geht für den vollen Vergleich drauf, gegen den die
 Streifensuche geprüft wird. Ohne `--schnell` kommt der Bildbestand dazu (ein
 paar Minuten mehr, siehe unten).
 
+Die Prüfung fasst die Einstellungen des Rechners nicht an, auf dem sie läuft,
+und auch nicht seinen Abdruck-Speicher: beides legt sie in ihren eigenen
+Ordner. Und weil `alles.py` den Bestand jedes Mal neu baut, verwirft es die
+gemerkten Abdrücke des vorigen Durchgangs — an denselben Pfaden liegen jetzt
+andere Bilder, bei gleicher Grösse und gleichem Datum.
+
 Der Bestand landet in einem Ordner im Temp-Verzeichnis; etwa ein halbes
 Gigabyte. Woanders hin:
 

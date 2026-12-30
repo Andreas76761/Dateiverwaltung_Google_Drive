@@ -41,6 +41,16 @@ if not SCHNELL:
 else:
     print("Bildbestand übersprungen (--schnell)")
 
+# Der Bestand ist neu, also taugt auch der gemerkte Abdruck nichts mehr:
+# an denselben Pfaden liegen jetzt andere Bilder, bei gleicher Groesse
+# und -- weil der Bestand die Zeitstempel setzt -- gleichem Datum. Der
+# Speicher wuerde Abdruecke vom vorigen Durchgang liefern, und eine
+# Pruefung fiele um, ohne dass am Programm etwas falsch waere.
+abdruecke = gemeinsam.werkzeug().fingerprint_file()
+if os.path.isfile(abdruecke):
+    os.remove(abdruecke)
+    print("Gemerkte Bildabdrücke der vorigen Prüfung verworfen\n")
+
 ergebnisse = [lauf("pruefe_gruppen.py", "20000"),
               lauf("pruefe_register.py"),
               lauf("pruefe_ausgaben.py")]

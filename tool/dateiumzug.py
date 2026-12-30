@@ -250,15 +250,23 @@ def nur_online(st):
 
 
 class Entry:
-    __slots__ = ("name", "rel", "abspath", "size", "mtime", "ext", "cat",
-                 "digest", "online")
+    __slots__ = ("name", "rel", "abspath", "size", "mtime", "mtime_ns", "ext",
+                 "cat", "digest", "online")
 
-    def __init__(self, name, rel, abspath, size, mtime, online=False):
+    def __init__(self, name, rel, abspath, size, mtime, online=False,
+                 mtime_ns=None):
         self.name = name
         self.rel = rel
         self.abspath = abspath
         self.size = size
         self.mtime = mtime
+        # Auf die Nanosekunde genau, nur fuer den Abdruck-Speicher: der
+        # erkennt eine geaenderte Datei an Groesse und Zeitstempel, und
+        # auf ganze Sekunden gerundet faellt zusammen, was Stunden
+        # auseinanderliegen kann. Ganz zu schliessen ist die Luecke so
+        # nicht -- wer eine Datei durch eine gleich grosse ersetzt und
+        # den Zeitstempel mitnimmt, bekommt den alten Abdruck.
+        self.mtime_ns = int(mtime * 1e9) if mtime_ns is None else mtime_ns
         self.online = online
         dot = name.rfind(".")
         self.ext = name[dot + 1:].lower() if dot > 0 else ""
@@ -362,7 +370,8 @@ def scan_folder(root, job, note_every=5000):
                 except OSError:
                     continue
                 entries.append(Entry(e.name, e.path[prefix:], e.path,
-                                     st.st_size, st.st_mtime, nur_online(st)))
+                                     st.st_size, st.st_mtime, nur_online(st),
+                                     st.st_mtime_ns))
                 if len(entries) % note_every == 0:
                     job.say("Gelesen: {} Dateien".format(fmt_count(len(entries))))
     return entries
@@ -3464,7 +3473,7 @@ class AehnlicheTab(Section):
                 # misstraut und ihn abschaltet, bekaeme dasselbe zurueck.
                 if alt and not thumb and alt[5] == "vorschau":
                     return None
-                if alt and (alt[0], alt[1]) == (e.size, int(e.mtime)):
+                if alt and (alt[0], alt[1]) == (e.size, e.mtime_ns):
                     return alt
                 return None
 
@@ -3541,7 +3550,7 @@ class AehnlicheTab(Section):
                             fehler += 1
                         continue
                     bits, bw, bh, woher = wert
-                    cache[e.abspath] = (e.size, int(e.mtime), bits, bw, bh, woher)
+                    cache[e.abspath] = (e.size, e.mtime_ns, bits, bw, bh, woher)
                 if woher == "vorschau":
                     vorschau += 1
                 benutzt.add(e.abspath)

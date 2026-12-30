@@ -133,7 +133,11 @@ sagt das Programm es: solche Dateien erscheinen als *HEIC ohne Vorschau* und nic
 Fehler. TIFF, WebP, BMP und GIF werden gezählt, aber nicht verglichen. Einmal berechnete
 Fingerabdrücke merkt sich das Programm
 (`bildabdruecke.csv` neben den Einstellungen); ein zweiter Lauf über denselben Ordner ist
-dadurch um ein Vielfaches schneller. Nach einem vollständigen Lauf räumt es dort auf: was zu
+dadurch um ein Vielfaches schneller. Ob eine Datei sich geändert hat, erkennt es an Grösse
+und Zeitstempel — auf die **Nanosekunde** genau, nicht auf die Sekunde gerundet. Ganz
+geschlossen ist die Lücke damit nicht: wer eine Datei durch eine gleich grosse ersetzt und
+den Zeitstempel mitnimmt, bekommt den gemerkten Abdruck der alten. Das steht so im Code, und
+die Prüfung zeigt beide Seiten. Nach einem vollständigen Lauf räumt es dort auf: was zu
 einer Datei gehört, die im geprüften Ordner nicht mehr liegt, wird vergessen.
 
 Gruppen bildet Register 5b **um die beste Fassung herum** — die mit den meisten Bildpunkten.

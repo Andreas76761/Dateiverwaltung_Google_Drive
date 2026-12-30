@@ -251,6 +251,49 @@ antworten = [z.split("\t")[0] for z in fertig.stdout.splitlines()]
 b.prueft("Hilfsprozess", "antwortet je Zeile mit dem richtigen Urteil",
          [a for _p, a in proben], antworten, fertig.stdout[:120])
 
+# Der Abdruck-Speicher erkennt eine geaenderte Datei an Groesse und
+# Zeitstempel. Auf ganze Sekunden gerundet faellt zusammen, was
+# Millisekunden auseinanderliegt -- dann liefert er den Abdruck des
+# alten Bildes. Mit Nanosekunden faellt das auf. Ganz zu schliessen ist
+# die Luecke damit nicht, und das soll man hier auch sehen.
+print("Abdruck-Speicher · geänderte Datei erkennen")
+wechsel = gemeinsam.arbeitsordner("wechselbild")
+shutil.rmtree(wechsel, ignore_errors=True)
+os.makedirs(wechsel)
+eins = open(os.path.join(heic, "dasselbe_voll.jpg"), "rb").read()
+zwei = open(os.path.join(heic, "dasselbe_halb.jpg"), "rb").read()
+zwei = (zwei + b"\x00" * len(eins))[:len(eins)]      # genau gleich gross
+bildpfad = os.path.join(wechsel, "bild.jpg")
+sekunde = 1557057600 * 10**9
+
+
+def lege_hin(inhalt, ns):
+    with open(bildpfad, "wb") as f:
+        f.write(inhalt)
+    os.utime(bildpfad, ns=(ns, ns))
+
+
+def abdruck_aus_lauf():
+    t.var_root.set(wechsel)
+    t.var_kerne.set(False)
+    app.update()
+    t.start()
+    bedienung.warte(t, app)
+    return d.load_fingerprints().get(bildpfad, (0, 0, 0))[2]
+
+
+t = app.tab_sim
+lege_hin(eins, sekunde)
+a1 = abdruck_aus_lauf()
+lege_hin(eins, sekunde)
+a2 = abdruck_aus_lauf()
+b.prueft("Speicher", "dieselbe Datei: derselbe Abdruck", a1, a2)
+lege_hin(zwei, sekunde + 3_000_000)          # drei Millisekunden später
+a3 = abdruck_aus_lauf()
+b.prueft("Speicher", "andere Datei, gleiche Grösse, Sekunde gleich: neu gerechnet",
+         True, a3 != a1, "%016x / %016x" % (a1, a3))
+shutil.rmtree(wechsel, ignore_errors=True)
+
 # Dateinamen, die wehtun. Der Pfad geht durch eine Leitung zwischen zwei
 # Prozessen -- was dabei verlorengeht, darf nicht falsch zurueckkommen.
 print("Hilfsprozess · schwierige Dateinamen")
