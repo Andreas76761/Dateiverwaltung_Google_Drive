@@ -238,6 +238,7 @@ Was sie im Einzelnen tut, steht in [tool/pruefung/README.md](pruefung/README.md)
 | Abbrechen | mitten im Lauf gestoppt | keine halbe Datei, Quelle unverändert |
 | Quarantäne | 381 Duplikate verschoben | alle wieder auffindbar, nichts verschwunden |
 | Einstellungen | Grenze und Fäden | über einen Neustart hinweg gemerkt |
+| Einstellungsdatei | fehlend, heil, halb geschrieben, falscher Inhalt | fehlt sie, ist das kein Fehler; beschädigt wird sie beiseitegelegt und nicht überschrieben, der Inhalt bleibt erhalten, und das Fenster sagt es beim Start |
 | Platz am Ziel | echte Auskunft des Dateisystems, dazu untergeschobene Werte | stimmt auch für einen Zielordner, den es noch nicht gibt; bei genug Platz nur die Zahlen, bei zu wenig eine Warnung — und der Probelauf schreibt weiter nichts |
 | Abgebrochene Kopie | Fehlschlag mitten im Schreiben, dann Wiederholung | am Ziel bleibt keine Hülle, die heile Datei ist vollständig, und die Wiederholung meldet den Fehlschlag wieder |
 | Nur online | Dateimerkmale der Wolkenspeicher, nachgestellt | die vier Merkmale werden richtig gedeutet; Register 1 nennt solche Dateien, der Probelauf warnt und sagt was zu tun ist, geschrieben wird dabei nichts |
@@ -272,8 +273,18 @@ Sechs Fehler, alle behoben. Zwei davon hätten beim ersten echten Lauf zugeschla
 
 ### Was das Durchsehen des Codes gefunden hat
 
-Acht weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
+Neun weitere Fehler, alle behoben und alle mit einer eigenen Prüfung versehen. Sie hatten
 eines gemeinsam: keiner meldete sich.
+
+- **Eine beschädigte Einstellungsdatei kostete die Regeln aus Phase 2 — lautlos.** Liess sie
+  sich nicht lesen, startete das Programm mit den Voreinstellungen und sagte nichts; beim
+  nächsten Beenden überschrieb es die Datei damit, und die eigenen Ausschlusslisten waren
+  endgültig weg. Auf dem nächsten Rechner käme dann etwas anderes heraus als auf dem ersten,
+  ohne erkennbaren Grund. Beschädigt werden konnte sie leicht: sie wurde beim Öffnen sofort
+  geleert und dann neu geschrieben — ein Abbruch in diesem Augenblick genügte. Jetzt wird sie
+  erst daneben geschrieben und dann in einem Zug an ihre Stelle gesetzt, und eine unlesbare
+  Datei wird beiseitegelegt statt überschrieben: das Programm sagt beim Start, was war und wo
+  sie liegt.
 
 - **Eine abgebrochene Kopie blieb als Hülle am Ziel liegen** — und der Wiederholungslauf
   hielt sie für die fertige Datei. Nachgestellt mit einer vollen Platte: von einer 5-MB-Datei

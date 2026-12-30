@@ -52,20 +52,72 @@ def settings_file():
     return os.path.join(base, "Dateiumzug2026", "einstellungen.json")
 
 
+#  Steht hier etwas, hat die Einstellungsdatei beim Start nicht
+#  getaugt. Das Fenster sagt es, sobald es offen ist.
+SETTINGS_PROBLEM = ""
+
+
 def load_settings():
-    try:
-        with open(settings_file(), "r", encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
+    """
+    Liest die Einstellungen.
+
+    Dass die Datei fehlt, ist kein Fehler -- beim ersten Start gibt es
+    sie noch nicht. Laesst sie sich aber nicht lesen, wird sie nicht
+    stillschweigend durch Voreinstellungen ersetzt: darin stehen die
+    Ausschlusslisten aus Phase 2, und die sollen auf allen vier
+    Rechnern dieselben sein. Wer sie unbemerkt verliert, bekommt beim
+    naechsten Rechner andere Ergebnisse und sucht den Grund lange.
+    Darum wird sie beiseitegelegt statt ueberschrieben, und das
+    Programm sagt beim Start, wo sie liegt.
+    """
+    global SETTINGS_PROBLEM
+    path = settings_file()
+    if not os.path.isfile(path):
         return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            daten = json.load(f)
+        if isinstance(daten, dict):
+            return daten
+        grund = "die Datei enthält keine Einstellungen"
+    except (OSError, ValueError) as fehler:
+        grund = str(fehler)
+    beiseite = path + ".kaputt"
+    try:
+        os.replace(path, beiseite)
+    except OSError:
+        beiseite = ""
+    SETTINGS_PROBLEM = (
+        "Die Einstellungen liessen sich nicht lesen:\n{}\n\n{}\n\n"
+        "Das Programm startet mit den Voreinstellungen. Eigene Regeln aus "
+        "Register 2 sind damit nicht verloren, sondern stehen in der "
+        "beiseitegelegten Datei.".format(
+            grund,
+            "Die alte Datei liegt jetzt hier:\n" + beiseite if beiseite
+            else "Die alte Datei konnte nicht beiseitegelegt werden: " + path))
+    return {}
 
 
 def save_settings(data):
+    """
+    Schreibt die Einstellungen in einem Zug.
+
+    Erst daneben, dann an die richtige Stelle. Wird das Programm mitten
+    im Schreiben beendet -- Rechner aus, Platte voll --, steht in der
+    Datei entweder der alte oder der neue Stand, nie ein halber. Vorher
+    wurde sie beim Oeffnen sofort geleert; ein Abbruch in diesem
+    Augenblick kostete die Ausschlusslisten, ohne dass es jemand
+    gemerkt haette.
+    """
     try:
         path = settings_file()
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
+        neben = path + ".neu"
+        with open(neben, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(neben, path)
     except OSError:
         pass
 
@@ -4742,6 +4794,11 @@ class App(tk.Tk):
         ttk.Label(foot, style="Hint.TLabel",
                   text="Dieses Programm löscht nichts. Es kopiert, oder es verschiebt in die "
                        "Quarantäne beziehungsweise in Jahresordner — und fragt vorher.").pack(anchor="w")
+
+        # Taugte die Einstellungsdatei beim Start nicht, wird das gesagt,
+        # sobald ein Fenster da ist, dem man es sagen kann.
+        if SETTINGS_PROBLEM:
+            self.after(300, lambda: messagebox.showwarning(APP_NAME, SETTINGS_PROBLEM))
 
     def _styles(self):
         st = ttk.Style(self)

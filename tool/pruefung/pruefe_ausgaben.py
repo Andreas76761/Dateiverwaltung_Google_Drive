@@ -11,6 +11,7 @@ import csv
 import os
 import shutil
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gemeinsam
@@ -79,6 +80,57 @@ shutil.rmtree(TEIL, ignore_errors=True)
 #  Platz am Ziel. Die Auskunft selbst kommt vom Dateisystem; geprueft
 #  wird, dass sie auch fuer einen noch nicht angelegten Zielordner
 #  stimmt, und was der Probelauf daraus macht.
+# ================================================================
+#  Die Einstellungsdatei. Darin stehen die Ausschlusslisten aus
+#  Phase 2 -- die sollen auf allen vier Rechnern dieselben sein. Eine
+#  beschaedigte Datei darf deshalb nicht stillschweigend durch
+#  Voreinstellungen ersetzt werden. Geprueft wird an einer eigenen
+#  Datei, die echte bleibt unberuehrt.
+# ================================================================
+print("Einstellungsdatei")
+EINST = os.path.join(ARBEIT, "einstellungen", "einstellungen.json")
+echte_datei = d.settings_file
+d.settings_file = lambda: EINST
+try:
+    shutil.rmtree(os.path.dirname(EINST), ignore_errors=True)
+    d.SETTINGS_PROBLEM = ""
+    b.prueft("Einstellungen", "beim ersten Start fehlt sie — kein Fehler",
+             ({}, ""), (d.load_settings(), d.SETTINGS_PROBLEM))
+
+    d.save_settings({"limit_mb": 120.0, "junk_exts": ["dll", "tmp"]})
+    b.prueft("Einstellungen", "geschrieben und wieder gelesen",
+             {"limit_mb": 120.0, "junk_exts": ["dll", "tmp"]}, d.load_settings())
+    b.prueft("Einstellungen", "keine Zwischendatei bleibt liegen",
+             ["einstellungen.json"], sorted(os.listdir(os.path.dirname(EINST))))
+
+    # Eine halb geschriebene Datei, wie sie ein Abbruch hinterliesse
+    with open(EINST, "w", encoding="utf-8") as f:
+        f.write('{"limit_mb": 120.0, "junk_e')
+    kaputt_inhalt = open(EINST, encoding="utf-8").read()
+    d.SETTINGS_PROBLEM = ""
+    gelesen = d.load_settings()
+    b.prueft("Einstellungen", "beschädigt: Voreinstellungen statt Bruchstück",
+             {}, gelesen)
+    b.prueft("Einstellungen", "und das wird gesagt, nicht verschwiegen", True,
+             "nicht lesen" in d.SETTINGS_PROBLEM, d.SETTINGS_PROBLEM[:60])
+    b.prueft("Einstellungen", "die alte Datei ist nicht weg, nur beiseite",
+             kaputt_inhalt, open(EINST + ".kaputt", encoding="utf-8").read())
+    b.prueft("Einstellungen", "und wird nicht mehr für die echte gehalten",
+             False, os.path.exists(EINST))
+
+    # Etwas, das zwar JSON ist, aber keine Einstellungen
+    with open(EINST, "w", encoding="utf-8") as f:
+        f.write('["das", "ist", "eine", "Liste"]')
+    d.SETTINGS_PROBLEM = ""
+    b.prueft("Einstellungen", "JSON, aber keine Einstellungen", {},
+             d.load_settings())
+    b.prueft("Einstellungen", "auch das wird gesagt", True,
+             bool(d.SETTINGS_PROBLEM), d.SETTINGS_PROBLEM[:60])
+finally:
+    d.settings_file = echte_datei
+    d.SETTINGS_PROBLEM = ""
+    shutil.rmtree(os.path.dirname(EINST), ignore_errors=True)
+
 # ================================================================
 print("Platz am Ziel")
 b.prueft("Platz", "für einen vorhandenen Ordner", True,
@@ -333,4 +385,36 @@ app.var_workers.set(alt_faeden)
 app.persist()
 
 app.destroy()
+
+# ================================================================
+#  Und dass das Fenster die Meldung auch wirklich zeigt. Dafuer ein
+#  frisches, nachdem das erste zu ist -- die Meldung kommt nur beim
+#  Start, und nur wenn beim Lesen etwas war.
+# ================================================================
+print("Meldung beim Start")
+d.SETTINGS_PROBLEM = "Die Einstellungen liessen sich nicht lesen: Probe."
+try:
+    vorher_warnungen = len(bedienung.warnungen)
+    zweites = gemeinsam.fenster(d)
+    for _ in range(60):
+        zweites.update()
+        time.sleep(0.02)
+    b.prueft("Einstellungen", "das Fenster sagt es beim Start",
+             vorher_warnungen + 1, len(bedienung.warnungen))
+    b.prueft("Einstellungen", "und zwar den Grund", True,
+             "nicht lesen" in bedienung.warnungen[-1], bedienung.warnungen[-1][:40])
+    zweites.destroy()
+
+    d.SETTINGS_PROBLEM = ""
+    vorher_warnungen = len(bedienung.warnungen)
+    drittes = gemeinsam.fenster(d)
+    for _ in range(60):
+        drittes.update()
+        time.sleep(0.02)
+    b.prueft("Einstellungen", "ohne Grund keine Meldung",
+             vorher_warnungen, len(bedienung.warnungen))
+    drittes.destroy()
+finally:
+    d.SETTINGS_PROBLEM = ""
+
 sys.exit(b.ausgeben())
