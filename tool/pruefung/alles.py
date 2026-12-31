@@ -53,7 +53,8 @@ if os.path.isfile(abdruecke):
 
 ergebnisse = [lauf("pruefe_gruppen.py", "20000"),
               lauf("pruefe_register.py"),
-              lauf("pruefe_ausgaben.py")]
+              lauf("pruefe_ausgaben.py"),
+              lauf("generalprobe.py")]
 if not SCHNELL and mach_bilder.wahrheit_lesen():
     ergebnisse.append(lauf("pruefe_aehnliche.py", "alle"))
 

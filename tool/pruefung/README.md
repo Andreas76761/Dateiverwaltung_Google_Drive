@@ -65,6 +65,7 @@ Tkinter liegt, gleich dessen Pfad.
 | `pruefe_register.py` | fährt jedes Register durch die Oberfläche | Tk, Anzeige |
 | `pruefe_ausgaben.py` | gesicherte Listen, Regeländerungen, Kopieren im Explorer, Einstellungen, Abdruck-Speicher | Tk, Anzeige |
 | `pruefe_aehnliche.py` | Register 5b am Bildbestand, alle drei Schärfen, dazu HEIC | Tk, Anzeige, Bildbestand |
+| `generalprobe.py` | ein Durchlauf durch alle Phasen, dann der Vergleich der Listen untereinander | Tk, Anzeige |
 | `alles.py` | ruft alles der Reihe nach auf | — |
 
 Jedes Skript lässt sich einzeln starten und endet mit Rückgabewert 0, wenn
@@ -185,6 +186,16 @@ die Obergrenze erreicht, bleiben die im Lauf neu berechneten und nicht die älte
 einem vollständigen Lauf werden Einträge aus dem geprüften Ordner vergessen, zu denen keine
 Datei mehr gehört, nach einem Abbruch keiner. Der Speicher des Rechners, auf dem geprüft
 wird, wird vorher beiseitegelegt und hinterher zurückgeschrieben.
+
+**Die Generalprobe** geht den ganzen Ablauf einmal durch — Inventur, Sammeln,
+Dubletten samt Quarantäne, Bilder nach Jahr, Ähnliche, Index, Abgleich — und
+hält danach die Listen gegeneinander, die dabei entstanden sind. Jede einzeln
+stimmt schon; hier geht es um das, was dazwischen passiert. Die Inventur
+verspricht eine Zahl, die Register 3 kopieren muss. Register 4 nennt Duplikate,
+die in der Quarantäne wieder auftauchen müssen, und die im Archiv dann fehlen.
+Der Index darf nur Dubletten- und Ähnlichkeitsangaben enthalten, die vorher
+jemand aufgeschrieben hat. Der Abgleich muss nach einem sauberen Upload
+*vollständig* sagen. Und ganz am Ende: die Quelle ist unverändert.
 
 ## Warum die Oberfläche und nicht die Funktionen darunter
 
