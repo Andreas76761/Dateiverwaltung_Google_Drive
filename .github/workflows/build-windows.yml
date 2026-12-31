@@ -10,6 +10,14 @@ on:
 permissions:
   contents: write
 
+# Zwei Pushs kurz hintereinander liessen zwei Laeufe gleichzeitig
+# dieselbe Veroeffentlichung beschreiben -- einer davon scheiterte dann
+# beim Hochladen. Es zaehlt ohnehin nur der neueste Stand: ein neuer
+# Lauf loest den vorigen ab.
+concurrency:
+  group: windows-bau
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
