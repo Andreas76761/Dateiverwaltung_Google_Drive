@@ -212,7 +212,7 @@ Grösse bei verschiedenem Inhalt.
 Die Prüfung bedient dabei die **echte Oberfläche** — Felder füllen, Knopf drücken,
 Ergebnis aus der Tabelle lesen —, nicht die Funktionen darunter. Nur so fallen Fehler auf,
 die zwischen Fenster und Logik sitzen; genau dort steckten die, die zuletzt gefunden wurden.
-**190 Prüfungen, alle grün.**
+**194 Prüfungen, alle grün.**
 
 Die Prüfung liegt im Repository und lässt sich jederzeit wiederholen:
 
