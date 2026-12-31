@@ -187,9 +187,24 @@ b.prueft("Kerne", "und dieselben Gruppen", sorted(gr1), sorted(gr4))
 b.notiz("Kerne", "Zeit", "{} Bilder: ein Kern {:.1f}s · vier Kerne {:.1f}s".format(
     len(ab1), dauer1, dauer4))
 
-# Lohnt es sich nicht, darf gar kein Helfer gestartet werden: ein
-# Jahresordner mit kleinen Bildern ist in Sekunden selbst gerechnet,
-# und im gebauten Programm entpackt sich jeder Helfer erst selbst.
+# Lohnt es sich nicht, darf gar kein Helfer gestartet werden: im
+# gebauten Programm entpackt sich jeder Helfer erst selbst, und das
+# kostet mehr als es bringt.
+#
+# Geprueft wird mit Abstand zur Schwelle, nicht an ihr. Die Regel
+# schaetzt die Restzeit aus ein paar selbst gerechneten Bildern und
+# startet ab acht Sekunden Helfer. Ein Jahresordner mit 160 kleinen
+# Bildern liegt mit rund vier Sekunden zu nah daran: auf einem
+# langsameren Rechner kippt die Schaetzung, und die Pruefung faellt um,
+# ohne dass an der Regel etwas falsch waere. Vierzig Bilder sind eine
+# knappe Sekunde -- das kippt nicht.
+wenig_ordner = gemeinsam.arbeitsordner("wenig_arbeit")
+shutil.rmtree(wenig_ordner, ignore_errors=True)
+os.makedirs(wenig_ordner)
+vorlage_klein = os.path.join(heic, "dasselbe_halb.jpg")
+for i in range(40):
+    shutil.copy2(vorlage_klein, os.path.join(wenig_ordner, "klein_%02d.jpg" % i))
+
 gezaehlt = {"n": 0}
 echt_starten = d._starte_helfer
 
@@ -201,13 +216,14 @@ def zaehlend():
 
 d._starte_helfer = zaehlend
 try:
-    lauf_mit(4, os.path.join(BW["bilder"], "2019"))
+    lauf_mit(4, wenig_ordner)
     wenig = gezaehlt["n"]
     gezaehlt["n"] = 0
     lauf_mit(4, BW["bilder"])
     viel = gezaehlt["n"]
 finally:
     d._starte_helfer = echt_starten
+    shutil.rmtree(wenig_ordner, ignore_errors=True)
 b.prueft("Kerne", "für wenig Arbeit keine Hilfsprozesse", 0, wenig)
 b.prueft("Kerne", "für viel Arbeit schon", True, viel > 0, "({})".format(viel))
 
